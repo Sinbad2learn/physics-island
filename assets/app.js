@@ -12,6 +12,7 @@
     books = [{ id: "bixiu1", title: "必修第一册", chapters: DATA.chapters }];
   }
   if (window.PHYSICS_BOOK2) books.push(window.PHYSICS_BOOK2);
+  if (window.PHYSICS_BOOK3) books.push(window.PHYSICS_BOOK3);
 
   var cards = [];
   books.forEach(function (book) {
@@ -1018,6 +1019,426 @@
         '<text x="136" y="96" font-size="12" fill="#2f3a3a">滑块</text>' +
         '<text x="90" y="126" font-size="12" fill="#6f7d7b">木板</text>' +
         '<text x="24" y="174" font-size="12" fill="#2a6d84">先判断是否相对滑动，再分别列方程</text>' +
+        '</svg>';
+    },
+    charge: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="同种电荷相斥">' +
+        '<defs><marker id="arrow-charge" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="110" cy="90" r="24" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="110" y="98" font-size="20" text-anchor="middle" fill="#2f3a3a">+</text>' +
+        '<circle cx="230" cy="90" r="24" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="230" y="98" font-size="20" text-anchor="middle" fill="#2f3a3a">+</text>' +
+        '<path d="M86 90 H34" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-charge)"/>' +
+        '<path d="M254 90 H306" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-charge)"/>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">同种电荷相斥，异种电荷相吸</text>' +
+        '</svg>';
+    },
+    coulomb: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个点电荷之间的库仑力">' +
+        '<defs><marker id="arrow-coulomb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="90" cy="90" r="22" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="90" y="96" font-size="13" text-anchor="middle" fill="#2f3a3a">q₁</text>' +
+        '<circle cx="250" cy="90" r="22" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="250" y="96" font-size="13" text-anchor="middle" fill="#2f3a3a">q₂</text>' +
+        '<path d="M112 90 H190" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-coulomb)"/>' +
+        '<path d="M228 90 H150" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-coulomb)"/>' +
+        '<path d="M112 126 H228" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="160" y="146" font-size="12" fill="#6f7d7b">r</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">F = kq₁q₂/r²，同斥异吸</text>' +
+        '</svg>';
+    },
+    efield: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="正点电荷周围的电场方向向外">' +
+        '<defs><marker id="arrow-ef" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="170" cy="90" r="22" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="97" font-size="18" text-anchor="middle" fill="#2f3a3a">+</text>' +
+        '<path d="M194 90 H276" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-ef)"/>' +
+        '<path d="M146 90 H64" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-ef)"/>' +
+        '<path d="M170 66 V18" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-ef)"/>' +
+        '<path d="M170 114 V162" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-ef)"/>' +
+        '<text x="220" y="80" font-size="12" fill="#b45f3a">E</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">正电荷电场向外，负电荷电场向内</text>' +
+        '</svg>';
+    },
+    "field-lines": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="正负电荷之间的电场线">' +
+        '<circle cx="80" cy="90" r="20" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="80" y="96" font-size="18" text-anchor="middle" fill="#2f3a3a">+</text>' +
+        '<circle cx="260" cy="90" r="20" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="260" y="96" font-size="18" text-anchor="middle" fill="#2f3a3a">−</text>' +
+        '<path d="M100 90 H240" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M100 70 Q170 30 240 70" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M100 110 Q170 150 240 110" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">电场线从正电荷出发，到负电荷终止</text>' +
+        '</svg>';
+    },
+    superposition: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个电场强度的矢量和">' +
+        '<defs><marker id="arrow-sup" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<path d="M50 140 H200" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-sup)"/>' +
+        '<path d="M50 140 L130 60" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-sup)"/>' +
+        '<path d="M50 140 L230 60" stroke="#2f3a3a" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<text x="150" y="132" font-size="12" fill="#b45f3a">E₁</text>' +
+        '<text x="96" y="72" font-size="12" fill="#2a6d84">E₂</text>' +
+        '<text x="208" y="52" font-size="12" fill="#2f3a3a">E</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">总场强是各场强的矢量和</text>' +
+        '</svg>';
+    },
+    electrostatic: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="空腔导体内部场强为零，实现静电屏蔽">' +
+        '<rect x="90" y="46" width="160" height="94" rx="16" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="110" y="66" width="120" height="54" rx="10" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="98" font-size="14" text-anchor="middle" fill="#2e7d5b">内部 E = 0</text>' +
+        '<path d="M30 70 H80" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M30 92 H80" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M260 70 H310" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M260 92 H310" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">外部电场进不到空腔内部</text>' +
+        '</svg>';
+    },
+    "static-app": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="避雷针利用尖端放电">' +
+        '<path d="M80 140 H260" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M120 140 V96 H220 V140" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 96 V34" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M170 34 L156 18 M170 34 L184 18" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M250 26 L224 64 H248 L220 104" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="184" y="58" font-size="12" fill="#b45f3a">避雷针</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">尖端放电：把雷电引向自身并导入大地</text>' +
+        '</svg>';
+    },
+    "work-electric": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电荷在电场中从 A 移到 B，电场力做功与路径无关">' +
+        '<path d="M60 30 V150 M280 30 V150" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="54" y="24" font-size="12" fill="#2f3a3a">+</text>' +
+        '<text x="274" y="24" font-size="12" fill="#2f3a3a">−</text>' +
+        '<path d="M80 60 Q170 20 260 110" fill="none" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M80 60 L260 110" stroke="#ff9b71" stroke-width="3" stroke-dasharray="7 5"/>' +
+        '<circle cx="80" cy="60" r="7" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="260" cy="110" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="68" y="52" font-size="12" fill="#2f3a3a">A</text>' +
+        '<text x="268" y="126" font-size="12" fill="#2f3a3a">B</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">W_AB = qU_AB，与路径无关</text>' +
+        '</svg>';
+    },
+    "potential-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电荷在电场中具有电势能">' +
+        '<path d="M40 30 V150 M300 30 V150" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="34" y="24" font-size="12" fill="#2f3a3a">+</text>' +
+        '<text x="294" y="24" font-size="12" fill="#2f3a3a">−</text>' +
+        '<circle cx="170" cy="90" r="12" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="96" font-size="12" text-anchor="middle" fill="#2f3a3a">q</text>' +
+        '<text x="188" y="82" font-size="12" fill="#b45f3a">φ</text>' +
+        '<text x="188" y="104" font-size="12" fill="#2a6d84">Ep = qφ</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">电场力做正功，电势能减少</text>' +
+        '</svg>';
+    },
+    equipotential: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="等势面与电场线垂直">' +
+        '<path d="M40 30 V150 M300 30 V150" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M60 90 H280" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M60 60 H280" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M60 120 H280" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M90 34 V146" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M150 34 V146" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M210 34 V146" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">等势面（虚线）与电场线（实线）垂直</text>' +
+        '</svg>';
+    },
+    capacitor: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="平行板电容器，两极板带等量异种电荷">' +
+        '<path d="M110 30 V150 M230 30 V150" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<text x="90" y="26" font-size="12" fill="#2f3a3a">+ + +</text>' +
+        '<text x="216" y="26" font-size="12" fill="#2f3a3a">− − −</text>' +
+        '<path d="M60 90 H110 M230 90 H280" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M60 74 V106 M280 74 V106" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="160" y="92" font-size="12" text-anchor="middle" fill="#2a6d84">E</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">C = Q/U，平行板电容 C = εS/(4πkd)</text>' +
+        '</svg>';
+    },
+    "particle-accelerate": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="带电粒子在电场中加速">' +
+        '<defs><marker id="arrow-accel" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M80 34 V146" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M260 34 V146" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<text x="60" y="28" font-size="12" fill="#2f3a3a">+</text>' +
+        '<text x="252" y="28" font-size="12" fill="#2f3a3a">−</text>' +
+        '<circle cx="140" cy="90" r="10" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M150 90 H232" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-accel)"/>' +
+        '<text x="120" y="72" font-size="12" fill="#2f3a3a">q</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">qU = ½mv²，电场力做正功</text>' +
+        '</svg>';
+    },
+    "particle-deflect": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="带电粒子在平行板电场中偏转">' +
+        '<path d="M80 34 H260 M80 146 H260" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="70" y="30" font-size="12" fill="#2f3a3a">+</text>' +
+        '<text x="70" y="162" font-size="12" fill="#2f3a3a">−</text>' +
+        '<path d="M30 90 H100" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M100 90 Q180 90 250 122" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<circle cx="100" cy="90" r="5" fill="#2f3a3a"/>' +
+        '<text x="120" y="80" font-size="12" fill="#2a6d84">v₀</text>' +
+        '<text x="220" y="140" font-size="12" fill="#b45f3a">偏转</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">水平匀速，竖直匀加速，轨迹是抛物线</text>' +
+        '</svg>';
+    },
+    "energy-electric": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电场中动能和电势能相互转化">' +
+        '<rect x="70" y="46" width="200" height="88" rx="14" fill="#fff8e3" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="78" font-size="13" text-anchor="middle" fill="#2f3a3a">电场力做正功</text>' +
+        '<path d="M120 100 H220" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="100" y="122" font-size="12" fill="#b45f3a">Ep 减少</text>' +
+        '<text x="210" y="122" font-size="12" fill="#2a6d84">Ek 增加</text>' +
+        '<text x="24" y="164" font-size="12" fill="#2a6d84">只有电场力做功时，Ep + Ek 守恒</text>' +
+        '</svg>';
+    },
+    oscilloscope: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="示波管中电子先加速再偏转，打在荧光屏上">' +
+        '<rect x="30" y="36" width="130" height="100" rx="10" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="48" y="60" font-size="12" fill="#6f7d7b">电子枪</text>' +
+        '<path d="M80 86 H140" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<rect x="170" y="56" width="60" height="22" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="170" y="98" width="60" height="22" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M140 86 Q210 86 290 52" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<rect x="290" y="36" width="26" height="100" rx="4" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="303" cy="52" r="4" fill="#ff9b71"/>' +
+        '<text x="24" y="164" font-size="12" fill="#2a6d84">加速 → 偏转 → 打在荧光屏上</text>' +
+        '</svg>';
+    },
+    circuit: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电源、电阻和电流方向">' +
+        '<defs><marker id="arrow-circuit" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M70 40 V140 H270 V40 H70" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="140" y="30" width="60" height="20" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="140" y="130" width="60" height="20" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="45" font-size="11" text-anchor="middle" fill="#2f3a3a">电源</text>' +
+        '<text x="170" y="145" font-size="11" text-anchor="middle" fill="#2f3a3a">电阻</text>' +
+        '<path d="M250 90 H190" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-circuit)"/>' +
+        '<text x="208" y="80" font-size="12" fill="#b45f3a">I</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">电流方向规定为正电荷定向移动方向</text>' +
+        '</svg>';
+    },
+    "micro-current": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="导线中自由电荷定向移动形成电流">' +
+        '<defs><marker id="arrow-micro" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<rect x="30" y="62" width="280" height="56" rx="28" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="80" cy="90" r="5" fill="#8ed1e8"/><circle cx="120" cy="82" r="5" fill="#8ed1e8"/>' +
+        '<circle cx="160" cy="98" r="5" fill="#8ed1e8"/><circle cx="200" cy="86" r="5" fill="#8ed1e8"/>' +
+        '<circle cx="240" cy="94" r="5" fill="#8ed1e8"/><circle cx="280" cy="84" r="5" fill="#8ed1e8"/>' +
+        '<path d="M60 124 H280" stroke="#ff9b71" stroke-width="3" marker-end="url(#arrow-micro)"/>' +
+        '<text x="24" y="58" font-size="12" fill="#6f7d7b">导线</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">I = nqSv，导线越粗、电荷越快，电流越大</text>' +
+        '</svg>';
+    },
+    resistor: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="导体的长度和横截面积影响电阻">' +
+        '<rect x="60" y="66" width="220" height="48" rx="20" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M60 130 H280" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M60 124 V136 M280 124 V136" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="168" y="154" font-size="12" fill="#6f7d7b">l</text>' +
+        '<text x="286" y="94" font-size="12" fill="#6f7d7b">S</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">R = ρl/S，越长电阻越大，越粗电阻越小</text>' +
+        '</svg>';
+    },
+    series: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个电阻串联">' +
+        '<path d="M50 40 V140 H290 V40 H50" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="110" y="30" width="50" height="20" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="190" y="30" width="50" height="20" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="135" y="45" font-size="10" text-anchor="middle" fill="#2f3a3a">R1</text>' +
+        '<text x="215" y="45" font-size="10" text-anchor="middle" fill="#2f3a3a">R2</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">串联：I 相同，U、R 相加</text>' +
+        '</svg>';
+    },
+    parallel: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个电阻并联">' +
+        '<path d="M70 40 V140 H270 V40 H70" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 40 V70 M170 110 V140" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="150" y="70" width="40" height="40" rx="5" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="210" y="70" width="40" height="40" rx="5" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="94" font-size="11" text-anchor="middle" fill="#2f3a3a">R1</text>' +
+        '<text x="230" y="94" font-size="11" text-anchor="middle" fill="#2f3a3a">R2</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">并联：U 相同，I 相加，总电阻更小</text>' +
+        '</svg>';
+    },
+    meter: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电压表和电流表的改装">' +
+        '<rect x="40" y="54" width="110" height="70" rx="12" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="95" y="88" font-size="22" text-anchor="middle" fill="#2f3a3a">V</text>' +
+        '<text x="95" y="110" font-size="11" text-anchor="middle" fill="#6f7d7b">串联大电阻</text>' +
+        '<rect x="190" y="54" width="110" height="70" rx="12" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="245" y="88" font-size="22" text-anchor="middle" fill="#2f3a3a">A</text>' +
+        '<text x="245" y="110" font-size="11" text-anchor="middle" fill="#6f7d7b">并联小电阻</text>' +
+        '<text x="24" y="160" font-size="12" fill="#2a6d84">电压表串大电阻，电流表并小电阻</text>' +
+        '</svg>';
+    },
+    multimeter: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="多用电表测电压电流电阻">' +
+        '<rect x="110" y="28" width="120" height="110" rx="14" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="170" cy="74" r="24" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M170 74 L186 60" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="116" font-size="11" text-anchor="middle" fill="#6f7d7b">多用电表</text>' +
+        '<path d="M130 138 V162 M210 138 V162" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">测电阻用欧姆档，换档后重新欧姆调零</text>' +
+        '</svg>';
+    },
+    rheostat: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="滑动变阻器的限流和分压接法">' +
+        '<rect x="60" y="74" width="220" height="34" rx="6" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 52 V108" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M150 52 H190" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="60" y="60" font-size="12" fill="#6f7d7b">滑动变阻器</text>' +
+        '<text x="24" y="160" font-size="12" fill="#2a6d84">限流串联；分压并联，电压可从 0 调</text>' +
+        '</svg>';
+    },
+    fault: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电路断路和短路的判断">' +
+        '<path d="M40 50 V140 H300 V50 H210" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M150 50 H110" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M150 50 L170 70 M150 50 L170 30" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="96" y="36" font-size="12" fill="#b45f3a">断路</text>' +
+        '<path d="M230 90 H280" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<text x="228" y="82" font-size="12" fill="#2a6d84">短路</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">断路有电压，短路无电压</text>' +
+        '</svg>';
+    },
+    "circuit-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电流做功，电能转化为其他形式的能">' +
+        '<path d="M60 40 V140 H280 V40 H60" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="130" y="30" width="60" height="20" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="130" y="130" width="60" height="20" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="160" y="45" font-size="10" text-anchor="middle" fill="#2f3a3a">电源</text>' +
+        '<text x="160" y="145" font-size="10" text-anchor="middle" fill="#2f3a3a">用电器</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">W=UIt，P=UI</text>' +
+        '</svg>';
+    },
+    joule: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电流通过电阻产生热量">' +
+        '<rect x="100" y="70" width="140" height="40" rx="12" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="96" font-size="13" text-anchor="middle" fill="#2f3a3a">R</text>' +
+        '<path d="M170 60 q-12 -18 0 -32 M170 60 q12 -18 0 -32" stroke="#ff9b71" stroke-width="3" fill="none"/>' +
+        '<path d="M170 120 q-12 18 0 32 M170 120 q12 18 0 32" stroke="#ff9b71" stroke-width="3" fill="none"/>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">Q=I²Rt，电流越大、电阻越大，发热越多</text>' +
+        '</svg>';
+    },
+    "closed-circuit": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="闭合电路包括外电路和电源内阻">' +
+        '<path d="M60 40 V140 H280 V40 H60" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="120" y="30" width="100" height="20" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="45" font-size="10" text-anchor="middle" fill="#2f3a3a">E，r</text>' +
+        '<rect x="130" y="130" width="80" height="20" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="145" font-size="10" text-anchor="middle" fill="#2f3a3a">外电阻 R</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">I=E/(R+r)，U=E−Ir</text>' +
+        '</svg>';
+    },
+    "ui-graph": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电源的 U-I 图像，纵截距是电动势，斜率是内阻">' +
+        '<path d="M40 24 V146 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M60 60 L280 132" stroke="#ff9b71" stroke-width="4"/>' +
+        '<circle cx="60" cy="60" r="5" fill="#2f3a3a"/>' +
+        '<circle cx="280" cy="132" r="5" fill="#2f3a3a"/>' +
+        '<text x="26" y="52" font-size="12" fill="#6f7d7b">E</text>' +
+        '<text x="286" y="146" font-size="12" fill="#6f7d7b">I短</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">U=E−Ir，截距是 E，斜率绝对值是 r</text>' +
+        '</svg>';
+    },
+    "experiment-emf": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="测量电池电动势和内阻的实验电路">' +
+        '<path d="M40 46 V140 H300 V46 H40" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="110" y="36" width="70" height="20" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="145" y="51" font-size="10" text-anchor="middle" fill="#2f3a3a">电池</text>' +
+        '<rect x="120" y="130" width="80" height="20" rx="4" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="160" y="145" font-size="10" text-anchor="middle" fill="#2f3a3a">滑动变阻器</text>' +
+        '<circle cx="240" cy="90" r="20" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="240" y="95" font-size="12" text-anchor="middle" fill="#2f3a3a">A</text>' +
+        '<circle cx="80" cy="90" r="20" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="80" y="95" font-size="12" text-anchor="middle" fill="#2f3a3a">V</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">改变 R，记录多组 U、I，画 U-I 图</text>' +
+        '</svg>';
+    },
+    "magnetic-field": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="条形磁铁周围的磁感线">' +
+        '<rect x="120" y="76" width="100" height="32" rx="4" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="120" y="76" width="50" height="32" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="145" y="98" font-size="13" text-anchor="middle" fill="#2f3a3a">S</text>' +
+        '<text x="195" y="98" font-size="13" text-anchor="middle" fill="#2f3a3a">N</text>' +
+        '<path d="M210 76 Q270 30 300 60 M210 108 Q270 150 300 120" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M120 76 Q60 30 30 60 M120 108 Q60 150 30 120" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">外部磁感线从 N 极出发，回到 S 极</text>' +
+        '</svg>';
+    },
+    "ampere-rule": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="直线电流的安培定则">' +
+        '<defs><marker id="arrow-ampere" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M170 24 V150" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-ampere)"/>' +
+        '<ellipse cx="170" cy="90" rx="58" ry="22" fill="none" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<path d="M228 90 L216 74" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M112 90 L124 106" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="184" y="60" font-size="12" fill="#b45f3a">I</text>' +
+        '<text x="236" y="80" font-size="12" fill="#2a6d84">B</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">右手握导线，拇指电流，四指磁场</text>' +
+        '</svg>';
+    },
+    "magnetic-flux": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="磁感线穿过线圈，磁通量等于 B 乘面积">' +
+        '<defs><marker id="arrow-flux" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker></defs>' +
+        '<rect x="100" y="46" width="140" height="90" rx="12" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M60 70 H280 M60 92 H280 M60 114 H280" stroke="#8ed1e8" stroke-width="2" marker-end="url(#arrow-flux)"/>' +
+        '<text x="170" y="158" font-size="12" text-anchor="middle" fill="#2a6d84">Φ = BS（B 与面积垂直）</text>' +
+        '</svg>';
+    },
+    induction: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="磁铁插入线圈，电流表指针偏转">' +
+        '<rect x="80" y="56" width="90" height="68" rx="10" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M80 70 H170 M80 86 H170 M80 102 H170" stroke="#ff9b71" stroke-width="2"/>' +
+        '<rect x="200" y="66" width="34" height="48" rx="4" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="217" y="94" font-size="12" text-anchor="middle" fill="#2f3a3a">N</text>' +
+        '<path d="M242 90 H286" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="300" cy="90" r="14" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="300" y="95" font-size="11" text-anchor="middle" fill="#2f3a3a">G</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">磁铁插入或拔出，线圈中产生感应电流</text>' +
+        '</svg>';
+    },
+    lenz: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="楞次定律，感应磁场阻碍磁通量变化">' +
+        '<defs><marker id="arrow-lenz" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<rect x="100" y="52" width="90" height="72" rx="10" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M100 66 H190 M100 82 H190 M100 98 H190 M100 114 H190" stroke="#ff9b71" stroke-width="2"/>' +
+        '<rect x="220" y="64" width="34" height="48" rx="4" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="237" y="92" font-size="12" text-anchor="middle" fill="#2f3a3a">N</text>' +
+        '<path d="M212 88 H198" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-lenz)"/>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">增反减同：感应磁场阻碍原磁通量变化</text>' +
+        '</svg>';
+    },
+    faraday: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="法拉第电磁感应定律，磁通量变化产生感应电动势">' +
+        '<defs><marker id="arrow-faraday" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<rect x="110" y="46" width="120" height="82" rx="12" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M110 66 H230 M110 86 H230 M110 106 H230" stroke="#8ed1e8" stroke-width="2"/>' +
+        '<path d="M260 60 L300 88" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-faraday)"/>' +
+        '<text x="250" y="50" font-size="12" fill="#b45f3a">Φ 变化</text>' +
+        '<text x="24" y="164" font-size="12" fill="#2a6d84">E = nΔΦ/Δt；切割磁感线 E=BLv</text>' +
+        '</svg>';
+    },
+    "em-wave": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电磁波中电场和磁场互相垂直，传播方向为 c">' +
+        '<path d="M40 100 Q85 40 130 100 T220 100 T310 100" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M40 100 Q85 150 130 100 T220 100 T310 100" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M40 100 H310" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="300" y="80" font-size="12" fill="#b45f3a">E</text>' +
+        '<text x="300" y="132" font-size="12" fill="#2a6d84">B</text>' +
+        '<text x="140" y="170" font-size="12" fill="#2a6d84">c=λf，真空中 c=3.0×10⁸ m/s</text>' +
+        '</svg>';
+    },
+    quantum: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="能量量子化，能级之间跃迁吸收或放出能量子">' +
+        '<defs><marker id="arrow-quantum" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M70 40 H260 M70 90 H260 M70 140 H260" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="40" y="46" font-size="12" fill="#6f7d7b">高</text>' +
+        '<text x="40" y="146" font-size="12" fill="#6f7d7b">低</text>' +
+        '<path d="M150 140 V90" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-quantum)"/>' +
+        '<text x="166" y="116" font-size="12" fill="#b45f3a">吸收 hν</text>' +
+        '<text x="70" y="174" font-size="12" fill="#2a6d84">能量一份一份，E=hν</text>' +
         '</svg>';
     },
     apple: function () {

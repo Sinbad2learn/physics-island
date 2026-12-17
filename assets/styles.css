@@ -213,6 +213,7 @@ button, input { font: inherit; color: inherit; }
 .chapter-dot.coral { background: var(--coral); }
 .chapter-dot.sky { background: var(--sky); }
 .chapter-dot.lav { background: var(--lav); }
+.chapter-dot.sun { background: var(--sun); }
 
 .chapter-title {
   flex: 1;
