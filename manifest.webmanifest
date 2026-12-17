@@ -1,0 +1,19 @@
+{
+  "name": "物理小岛",
+  "short_name": "物理小岛",
+  "description": "给妹妹的高中物理公式记忆卡：先看懂，再记住。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF9EF",
+  "theme_color": "#FFF9EF",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

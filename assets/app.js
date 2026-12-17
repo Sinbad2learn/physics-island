@@ -1,0 +1,1382 @@
+(function () {
+  "use strict";
+
+  var DATA = window.PHYSICS_CARDS;
+  var STORAGE_KEY = "physics-island-progress-v1";
+  var app = document.getElementById("app");
+
+  var books = [];
+  if (DATA.books && DATA.books.length) {
+    books = DATA.books.slice();
+  } else if (DATA.chapters) {
+    books = [{ id: "bixiu1", title: "必修第一册", chapters: DATA.chapters }];
+  }
+  if (window.PHYSICS_BOOK2) books.push(window.PHYSICS_BOOK2);
+
+  var cards = [];
+  books.forEach(function (book) {
+    var bookIndex = 0;
+    book.chapters.forEach(function (chapter) {
+      chapter.book = book;
+      chapter.cards.forEach(function (card) {
+        cards.push({
+          id: card.id,
+          title: card.title,
+          subtitle: card.subtitle,
+          badge: card.badge,
+          scene: card.scene,
+          sceneEmoji: card.sceneEmoji,
+          explain: card.explain,
+          formula: card.formula,
+          symbols: card.symbols,
+          conditions: card.conditions,
+          mnemonic: card.mnemonic,
+          visual: card.visual,
+          quiz: card.quiz,
+          source: card.source,
+          chapter: chapter,
+          book: book,
+          bookIndex: bookIndex,
+          index: cards.length
+        });
+        bookIndex++;
+      });
+    });
+    book.cardCount = bookIndex;
+  });
+
+  var state = loadState();
+
+  function emptyState() {
+    return { lastCardId: null, seen: {}, confused: {}, quiz: {}, filter: "all", collapsed: {}, bookId: null };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return emptyState();
+      var parsed = JSON.parse(raw);
+      var filter = ["all", "confused", "unseen", "seen"].indexOf(parsed.filter) >= 0 ? parsed.filter : "all";
+      return {
+        lastCardId: parsed.lastCardId || null,
+        seen: parsed.seen || {},
+        confused: parsed.confused || {},
+        quiz: parsed.quiz || {},
+        filter: filter,
+        collapsed: parsed.collapsed || {},
+        bookId: parsed.bookId || null
+      };
+    } catch (e) {
+      return emptyState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* 隐私模式下存储可能被禁用，页面仍可正常看。 */
+    }
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function fmt(value) {
+    return esc(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function renderFormula(latex) {
+    if (window.katex && typeof window.katex.renderToString === "function") {
+      try {
+        return window.katex.renderToString(latex, {
+          displayMode: true,
+          throwOnError: false
+        });
+      } catch (e) {
+        /* 落到下面的源码显示，保证页面还能看。 */
+      }
+    }
+    return '<code class="formula-fallback">' + esc(latex) + '</code>';
+  }
+
+  function pad(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function findCard(id) {
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].id === id) return cards[i];
+    }
+    return null;
+  }
+
+  function markSeen(card) {
+    state.seen[card.id] = true;
+    state.lastCardId = card.id;
+    saveState();
+  }
+
+  function matchesFilter(card) {
+    if (state.filter === "confused") return !!state.confused[card.id];
+    if (state.filter === "unseen") return !state.seen[card.id];
+    if (state.filter === "seen") return !!state.seen[card.id];
+    return true;
+  }
+
+  function chapterCollapsed(chapter, last) {
+    if (state.collapsed[chapter.id] !== undefined) return state.collapsed[chapter.id];
+    if (state.filter !== "all") return false;
+    if (last) return chapter.id !== last.chapter.id;
+    return chapter.id !== chapter.book.chapters[0].id;
+  }
+
+  var visuals = {
+    train: function () {
+      return '<svg viewBox="0 0 340 170" role="img" aria-label="高铁可以缩成一个小点">' +
+        '<path d="M8 132 H332" stroke="#e8ddc9" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="18" y="52" width="180" height="62" rx="20" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M18 78 H198" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="38" y="64" width="38" height="18" rx="6" fill="#8ed1e8"/>' +
+        '<rect x="84" y="64" width="38" height="18" rx="6" fill="#8ed1e8"/>' +
+        '<rect x="130" y="64" width="38" height="18" rx="6" fill="#8ed1e8"/>' +
+        '<circle cx="60" cy="116" r="10" fill="#2f3a3a"/>' +
+        '<circle cx="156" cy="116" r="10" fill="#2f3a3a"/>' +
+        '<path d="M206 84 H270" stroke="#2f3a3a" stroke-width="3" stroke-dasharray="7 7"/>' +
+        '<circle cx="292" cy="84" r="11" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="262" y="58" font-size="12" fill="#6f7d7b">缩成一个点</text>' +
+        '<circle class="run-dot" cx="214" cy="84" r="5" fill="#ffd166"/>' +
+        '</svg>';
+    },
+    track: function () {
+      return '<svg viewBox="0 0 340 170" role="img" aria-label="位移只看起点到终点">' +
+        '<ellipse cx="170" cy="88" rx="120" ry="52" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<ellipse cx="170" cy="88" rx="92" ry="30" fill="none" stroke="#e8ddc9" stroke-width="3" stroke-dasharray="6 6"/>' +
+        '<circle cx="60" cy="88" r="9" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="40" y="120" font-size="12" fill="#6f7d7b">起点</text>' +
+        '<circle cx="280" cy="88" r="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="264" y="120" font-size="12" fill="#6f7d7b">终点</text>' +
+        '<path d="M68 68 H272" stroke="#8ed1e8" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>' +
+        '<text x="118" y="56" font-size="12" fill="#2a6d84">位移：只看起点到终点</text>' +
+        '</svg>';
+    },
+    speedup: function () {
+      return '<svg viewBox="0 0 340 170" role="img" aria-label="小汽车和火车速度变化一样，小汽车用时短">' +
+        '<defs><marker id="arrow-speed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<text x="18" y="28" font-size="12" fill="#6f7d7b">都从 0 到 100 km/h</text>' +
+        '<rect x="18" y="44" width="64" height="30" rx="10" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="50" y="64" font-size="11" text-anchor="middle" fill="#2f3a3a">小汽车</text>' +
+        '<path d="M92 59 H246" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-speed)"/>' +
+        '<text x="254" y="63" font-size="12" fill="#2f3a3a">10 s</text>' +
+        '<rect x="18" y="104" width="104" height="34" rx="10" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="70" y="126" font-size="11" text-anchor="middle" fill="#2f3a3a">火车</text>' +
+        '<path d="M132 121 H190" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-speed)"/>' +
+        '<text x="198" y="125" font-size="12" fill="#2f3a3a">300 s</text>' +
+        '<text x="18" y="160" font-size="12" fill="#6f7d7b">时间短的，加速度大</text>' +
+        '</svg>';
+    },
+    "vt-line": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="匀变速直线运动的 v-t 图像是一条斜线">' +
+        '<path d="M46 18 V146 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="30" y="26" font-size="12" fill="#6f7d7b">v</text>' +
+        '<text x="310" y="166" font-size="12" fill="#6f7d7b">t</text>' +
+        '<path d="M60 132 L280 48" stroke="#ff9b71" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="132" r="5" fill="#2f3a3a"/>' +
+        '<text x="34" y="136" font-size="12" fill="#2f3a3a">v₀</text>' +
+        '<path d="M220 132 V71" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<text x="228" y="104" font-size="12" fill="#2a6d84">at</text>' +
+        '<text x="230" y="150" font-size="12" fill="#6f7d7b">t</text>' +
+        '<text x="70" y="38" font-size="13" fill="#2f3a3a">斜率 = 加速度</text>' +
+        '</svg>';
+    },
+    "vt-area": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="v-t 图线下的梯形面积表示位移">' +
+        '<path d="M46 18 V146 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M60 132 L280 48 L280 132 Z" fill="#ffd166" opacity="0.55"/>' +
+        '<path d="M60 132 L280 48" stroke="#ff9b71" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M60 132 H280" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="128" y="116" font-size="13" fill="#8a5a00">面积 = 位移</text>' +
+        '<text x="34" y="136" font-size="12" fill="#2f3a3a">v₀</text>' +
+        '<text x="286" y="136" font-size="12" fill="#2f3a3a">v</text>' +
+        '<text x="286" y="166" font-size="12" fill="#6f7d7b">t</text>' +
+        '</svg>';
+    },
+    "time-axis": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="时刻是点，时间间隔是段，位移只看起点到终点">' +
+        '<defs><marker id="arrow-time" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M30 42 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="90" cy="42" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="64" y="26" font-size="12" fill="#2f3a3a">8:00</text>' +
+        '<circle cx="250" cy="42" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="230" y="26" font-size="12" fill="#2f3a3a">8:45</text>' +
+        '<path d="M90 62 H250" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<text x="132" y="82" font-size="12" fill="#2a6d84">45 min（时间间隔）</text>' +
+        '<path d="M46 132 q60 -34 120 0" stroke="#e8ddc9" stroke-width="4" fill="none" stroke-dasharray="6 6"/>' +
+        '<path d="M46 132 H166" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-time)"/>' +
+        '<text x="44" y="162" font-size="12" fill="#6f7d7b">位移：只看起点到终点</text>' +
+        '</svg>';
+    },
+    "v2x": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="动车从起点到站台，速度由 v0 变为 v，位移为 x">' +
+        '<defs><marker id="arrow-v2x" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<rect x="274" y="30" width="44" height="64" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M274 48 H318" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="296" y="72" font-size="11" text-anchor="middle" fill="#6f7d7b">站台</text>' +
+        '<rect x="24" y="48" width="118" height="50" rx="14" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="38" y="60" width="24" height="16" rx="4" fill="#8ed1e8"/>' +
+        '<rect x="70" y="60" width="24" height="16" rx="4" fill="#8ed1e8"/>' +
+        '<circle cx="48" cy="98" r="7" fill="#2f3a3a"/>' +
+        '<circle cx="118" cy="98" r="7" fill="#2f3a3a"/>' +
+        '<text x="83" y="88" font-size="12" text-anchor="middle" fill="#2f3a3a">动车</text>' +
+        '<path d="M150 73 H264" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-v2x)"/>' +
+        '<text x="154" y="60" font-size="12" fill="#2f3a3a">v₀</text>' +
+        '<text x="250" y="60" font-size="12" fill="#2f3a3a">v</text>' +
+        '<path d="M24 118 H274" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M24 112 V124 M274 112 V124" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="149" y="140" font-size="12" text-anchor="middle" fill="#2f3a3a">位移 x</text>' +
+        '<text x="24" y="168" font-size="12" fill="#2a6d84">已知 v₀、v、x，求 a，不用先求 t</text>' +
+        '</svg>';
+    },
+    spring: function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="弹簧悬挂重物，重力向下，弹力向上">' +
+        '<defs>' +
+        '<marker id="arrow-spring-down" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '<marker id="arrow-spring-up" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '</defs>' +
+        '<path d="M110 18 H230" stroke="#2f3a3a" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M170 18 V34" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 34 l-16 8 l32 8 l-32 8 l32 8 l-32 8 l32 8 l-32 8 l32 8 L170 102" fill="none" stroke="#8ed1e8" stroke-width="4" stroke-linejoin="round"/>' +
+        '<rect x="136" y="102" width="68" height="40" rx="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="128" font-size="15" text-anchor="middle" fill="#2f3a3a">m</text>' +
+        '<path d="M170 146 V180" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-spring-down)"/>' +
+        '<text x="182" y="174" font-size="12" fill="#2f3a3a">G = mg</text>' +
+        '<path d="M212 122 V82" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-spring-up)"/>' +
+        '<text x="222" y="104" font-size="12" fill="#b45f3a">F = kx</text>' +
+        '<text x="18" y="62" font-size="12" fill="#6f7d7b">弹簧被拉长</text>' +
+        '<path d="M96 58 H150" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '</svg>';
+    },
+    friction: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="箱子受到拉力和摩擦力，摩擦力阻碍相对运动">' +
+        '<defs>' +
+        '<marker id="arrow-friction-pull" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-friction-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="88" y="78" width="120" height="62" rx="10" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="148" y="116" font-size="14" text-anchor="middle" fill="#2f3a3a">箱子</text>' +
+        '<path d="M208 104 H300" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-friction-pull)"/>' +
+        '<text x="226" y="92" font-size="12" fill="#b45f3a">拉力</text>' +
+        '<path d="M88 122 H30" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-friction-f)"/>' +
+        '<text x="36" y="112" font-size="12" fill="#2f3a3a">摩擦力</text>' +
+        '<text x="20" y="174" font-size="12" fill="#2a6d84">摩擦力总是阻碍相对运动（或趋势）</text>' +
+        '</svg>';
+    },
+    "third-law": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="A 推 B，B 同时推 A，两个力大小相等方向相反">' +
+        '<defs>' +
+        '<marker id="arrow-third-right" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-third-left" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<rect x="36" y="58" width="70" height="56" rx="12" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="71" y="92" font-size="16" text-anchor="middle" fill="#2f3a3a">A</text>' +
+        '<rect x="234" y="58" width="70" height="56" rx="12" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="269" y="92" font-size="16" text-anchor="middle" fill="#2f3a3a">B</text>' +
+        '<path d="M110 78 H226" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-third-right)"/>' +
+        '<text x="130" y="66" font-size="12" fill="#b45f3a">A 对 B 的力</text>' +
+        '<path d="M226 104 H110" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-third-left)"/>' +
+        '<text x="130" y="126" font-size="12" fill="#2f3a3a">B 对 A 的力</text>' +
+        '<text x="30" y="160" font-size="12" fill="#2a6d84">等大、反向、同一直线，作用在两个物体上</text>' +
+        '</svg>';
+    },
+    parallelogram: function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="平行四边形定则，F1 和 F2 的合力是对角线 F">' +
+        '<defs><marker id="arrow-par" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<path d="M60 150 L180 62" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="78" y="78" font-size="13" fill="#b45f3a">F₁</text>' +
+        '<path d="M60 150 H286" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="268" y="170" font-size="13" fill="#2a6d84">F₂</text>' +
+        '<path d="M180 62 H286" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M286 150 V62" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M60 150 L286 62" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="154" y="98" font-size="13" fill="#2f3a3a">F</text>' +
+        '<text x="30" y="184" font-size="12" fill="#2a6d84">以 F₁、F₂ 为邻边，对角线就是合力 F</text>' +
+        '</svg>';
+    },
+    equilibrium: function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="吊灯受两根绳的拉力和重力，合力为 0">' +
+        '<defs>' +
+        '<marker id="arrow-eq-up" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '<marker id="arrow-eq-down" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<path d="M80 30 H260" stroke="#2f3a3a" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M170 108 L110 30" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 108 L230 30" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 108 L112 42" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-eq-up)"/>' +
+        '<path d="M170 108 L228 42" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-eq-up)"/>' +
+        '<path d="M170 120 V178" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-eq-down)"/>' +
+        '<circle cx="170" cy="114" r="18" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="120" font-size="14" text-anchor="middle" fill="#2f3a3a">灯</text>' +
+        '<text x="96" y="54" font-size="12" fill="#2a6d84">F₁</text>' +
+        '<text x="232" y="54" font-size="12" fill="#2a6d84">F₂</text>' +
+        '<text x="182" y="160" font-size="12" fill="#2f3a3a">G</text>' +
+        '<text x="24" y="184" font-size="12" fill="#2a6d84">三个力合力为 0，灯保持静止</text>' +
+        '</svg>';
+    },
+    inertia: function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="公交车急刹车，乘客保持原来的速度向前倾">' +
+        '<defs><marker id="arrow-inertia-brake" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<rect x="36" y="56" width="220" height="82" rx="16" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="52" y="72" width="72" height="32" rx="6" fill="#8ed1e8"/>' +
+        '<rect x="140" y="72" width="72" height="32" rx="6" fill="#8ed1e8"/>' +
+        '<circle cx="84" cy="146" r="10" fill="#2f3a3a"/>' +
+        '<circle cx="208" cy="146" r="10" fill="#2f3a3a"/>' +
+        '<circle cx="118" cy="88" r="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M118 97 l14 20 M118 104 l-12 14" stroke="#2f3a3a" stroke-width="3" stroke-linecap="round"/>' +
+        '<text x="42" y="46" font-size="12" fill="#6f7d7b">公交车</text>' +
+        '<path d="M300 96 H258" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-inertia-brake)"/>' +
+        '<text x="276" y="84" font-size="12" fill="#b45f3a">急刹车</text>' +
+        '<text x="30" y="180" font-size="12" fill="#2a6d84">人要保持原来的速度，所以身体往前倾</text>' +
+        '</svg>';
+    },
+    "newton-second": function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="同样的力，质量越小加速度越大">' +
+        '<defs>' +
+        '<marker id="arrow-n2-force" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-n2-a" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<rect x="24" y="46" width="64" height="42" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="56" y="71" font-size="11" text-anchor="middle" fill="#2f3a3a">m 小</text>' +
+        '<path d="M88 60 H138" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-n2-force)"/>' +
+        '<text x="100" y="50" font-size="11" fill="#b45f3a">F</text>' +
+        '<path d="M88 78 H154" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-n2-a)"/>' +
+        '<text x="112" y="94" font-size="11" fill="#2a6d84">a 大</text>' +
+        '<rect x="184" y="46" width="96" height="42" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="232" y="71" font-size="11" text-anchor="middle" fill="#2f3a3a">m 大</text>' +
+        '<path d="M280 60 H330" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-n2-force)"/>' +
+        '<text x="292" y="50" font-size="11" fill="#b45f3a">F</text>' +
+        '<path d="M280 78 H310" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-n2-a)"/>' +
+        '<text x="286" y="94" font-size="11" fill="#2a6d84">a 小</text>' +
+        '<text x="24" y="150" font-size="12" fill="#2a6d84">同样的力，质量越小，加速度越大</text>' +
+        '<text x="24" y="174" font-size="12" fill="#6f7d7b">a 和 F 同方向</text>' +
+        '</svg>';
+    },
+    elevator: function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="电梯加速上升超重，加速下降失重">' +
+        '<defs>' +
+        '<marker id="arrow-elevator-up" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-elevator-down" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<rect x="30" y="36" width="110" height="104" rx="10" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="46" y="52" width="78" height="72" rx="6" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="85" cy="76" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M85 84 v22 M85 92 l-12 10 M85 92 l12 10" stroke="#2f3a3a" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M105 126 V86" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-elevator-up)"/>' +
+        '<text x="112" y="112" font-size="11" fill="#b45f3a">a 向上</text>' +
+        '<text x="42" y="160" font-size="13" fill="#2f3a3a">超重：N &gt; mg</text>' +
+        '<rect x="200" y="36" width="110" height="104" rx="10" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="216" y="52" width="78" height="72" rx="6" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="255" cy="76" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M255 84 v22 M255 92 l-12 10 M255 92 l12 10" stroke="#2f3a3a" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M275 86 V126" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-elevator-down)"/>' +
+        '<text x="282" y="112" font-size="11" fill="#2a6d84">a 向下</text>' +
+        '<text x="212" y="160" font-size="13" fill="#2f3a3a">失重：N &lt; mg</text>' +
+        '<text x="30" y="184" font-size="12" fill="#2a6d84">看加速度方向，不看速度方向</text>' +
+        '</svg>';
+    },
+    units: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="基本单位米、千克、秒推出力的单位牛顿">' +
+        '<defs><marker id="arrow-units" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<rect x="20" y="50" width="62" height="48" rx="10" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="51" y="80" font-size="18" text-anchor="middle" fill="#2f3a3a">m</text>' +
+        '<text x="51" y="116" font-size="11" text-anchor="middle" fill="#6f7d7b">长度</text>' +
+        '<rect x="94" y="50" width="62" height="48" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="125" y="80" font-size="18" text-anchor="middle" fill="#2f3a3a">kg</text>' +
+        '<text x="125" y="116" font-size="11" text-anchor="middle" fill="#6f7d7b">质量</text>' +
+        '<rect x="168" y="50" width="62" height="48" rx="10" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="199" y="80" font-size="18" text-anchor="middle" fill="#2f3a3a">s</text>' +
+        '<text x="199" y="116" font-size="11" text-anchor="middle" fill="#6f7d7b">时间</text>' +
+        '<path d="M238 74 H268" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-units)"/>' +
+        '<rect x="276" y="44" width="50" height="60" rx="12" fill="#ffe8de" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="301" y="72" font-size="18" text-anchor="middle" fill="#2f3a3a">N</text>' +
+        '<text x="301" y="94" font-size="10" text-anchor="middle" fill="#6f7d7b">导出</text>' +
+        '<text x="20" y="152" font-size="12" fill="#2a6d84">基本单位：m、kg、s</text>' +
+        '<text x="20" y="172" font-size="12" fill="#2a6d84">导出单位：1 N = 1 kg·m/s²</text>' +
+        '</svg>';
+    },
+    "force-motion": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="受力情况和运动情况通过加速度联系起来">' +
+        '<defs><marker id="arrow-fm" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<rect x="18" y="56" width="92" height="56" rx="12" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="64" y="80" font-size="13" text-anchor="middle" fill="#2f3a3a">受力情况</text>' +
+        '<text x="64" y="98" font-size="11" text-anchor="middle" fill="#6f7d7b">F合</text>' +
+        '<rect x="230" y="56" width="92" height="56" rx="12" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="276" y="80" font-size="13" text-anchor="middle" fill="#2f3a3a">运动情况</text>' +
+        '<text x="276" y="98" font-size="11" text-anchor="middle" fill="#6f7d7b">v、x、t</text>' +
+        '<path d="M110 74 H176" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fm)"/>' +
+        '<path d="M230 94 H164" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fm)"/>' +
+        '<rect x="140" y="112" width="60" height="38" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="136" font-size="14" text-anchor="middle" fill="#2f3a3a">a</text>' +
+        '<path d="M170 112 V100" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<text x="20" y="170" font-size="12" fill="#2a6d84">加速度是受力与运动之间的桥梁</text>' +
+        '</svg>';
+    },
+    "curve-motion": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="曲线运动某点的速度沿切线方向">' +
+        '<defs><marker id="arrow-curve-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M24 142 Q150 32 316 92" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="170" cy="68" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 68 L256 50" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-curve-v)"/>' +
+        '<text x="232" y="38" font-size="12" fill="#b45f3a">速度沿切线</text>' +
+        '<text x="24" y="168" font-size="12" fill="#2a6d84">曲线运动的速度方向一直在变</text>' +
+        '</svg>';
+    },
+    "curve-force": function () {
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="曲线运动中合力指向轨迹内侧，速度沿切线">' +
+        '<defs>' +
+        '<marker id="arrow-cf-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-cf-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<path d="M24 150 Q150 34 316 100" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="176" cy="68" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M176 68 L258 50" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-cf-v)"/>' +
+        '<text x="232" y="38" font-size="12" fill="#b45f3a">v 切线</text>' +
+        '<path d="M176 68 L220 118" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-cf-f)"/>' +
+        '<text x="212" y="136" font-size="12" fill="#2a6d84">F 指向内侧</text>' +
+        '<text x="24" y="178" font-size="12" fill="#2a6d84">力与速度不共线，轨迹才弯</text>' +
+        '</svg>';
+    },
+    boat: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="小船渡河，船速、水速与合速度">' +
+        '<defs>' +
+        '<marker id="arrow-boat-up" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-boat-right" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<path d="M20 28 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M20 152 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="24" y="24" font-size="11" fill="#6f7d7b">对岸</text>' +
+        '<rect x="120" y="96" width="64" height="28" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="152" y="115" font-size="11" text-anchor="middle" fill="#2f3a3a">船</text>' +
+        '<path d="M152 96 V44" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-boat-up)"/>' +
+        '<text x="160" y="60" font-size="12" fill="#b45f3a">v船</text>' +
+        '<path d="M184 110 H286" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-boat-right)"/>' +
+        '<text x="232" y="102" font-size="12" fill="#2a6d84">v水</text>' +
+        '<path d="M152 110 L260 58" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="222" y="58" font-size="12" fill="#6f7d7b">v合</text>' +
+        '</svg>';
+    },
+    projectile: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="平抛运动轨迹和水平、竖直分运动">' +
+        '<defs><marker id="arrow-proj-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M40 24 V150 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M40 42 Q180 42 300 142" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M40 42 H120" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-proj-v)"/>' +
+        '<text x="76" y="32" font-size="12" fill="#b45f3a">v₀ 水平</text>' +
+        '<text x="300" y="166" font-size="12" fill="#6f7d7b">x</text>' +
+        '<text x="26" y="70" font-size="12" fill="#6f7d7b">y</text>' +
+        '<text x="170" y="170" font-size="12" fill="#2a6d84">水平匀速，竖直自由落体</text>' +
+        '</svg>';
+    },
+    "projectile-time": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="同一高度平抛球和自由落体球同时落地">' +
+        '<path d="M20 34 H320" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<circle cx="110" cy="46" r="10" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="240" cy="46" r="10" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M110 58 V142" stroke="#ff9b71" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M240 46 Q292 78 306 142" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M20 142 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="62" y="26" font-size="12" fill="#b45f3a">自由落体</text>' +
+        '<text x="248" y="26" font-size="12" fill="#2a6d84">平抛</text>' +
+        '<text x="128" y="166" font-size="12" fill="#2a6d84">同一高度，同时落地</text>' +
+        '</svg>';
+    },
+    "projectile-velocity": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="平抛运动某点的速度分解为水平分速度和竖直分速度">' +
+        '<defs>' +
+        '<marker id="arrow-pv-x" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '<marker id="arrow-pv-y" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '<marker id="arrow-pv-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '</defs>' +
+        '<path d="M24 34 Q170 34 306 142" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="220" cy="84" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M220 84 H300" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-pv-x)"/>' +
+        '<path d="M220 84 V144" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-pv-y)"/>' +
+        '<path d="M220 84 L288 132" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-pv-v)"/>' +
+        '<text x="252" y="74" font-size="12" fill="#2a6d84">vx = v₀</text>' +
+        '<text x="228" y="132" font-size="12" fill="#2f3a3a">vy = gt</text>' +
+        '<text x="288" y="132" font-size="12" fill="#b45f3a">v</text>' +
+        '</svg>';
+    },
+    "projectile-displacement": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="平抛运动的位移偏角和速度偏角不同">' +
+        '<path d="M30 34 Q180 34 306 142" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M30 34 L306 142" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<circle cx="30" cy="34" r="5" fill="#2f3a3a"/>' +
+        '<circle cx="306" cy="142" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="42" y="26" font-size="12" fill="#6f7d7b">O</text>' +
+        '<text x="282" y="164" font-size="12" fill="#b45f3a">P</text>' +
+        '<text x="118" y="106" font-size="12" fill="#6f7d7b">位移 α</text>' +
+        '<text x="226" y="70" font-size="12" fill="#2a6d84">速度 θ</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">tanθ = 2tanα</text>' +
+        '</svg>';
+    },
+    oblique: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="斜抛运动轨迹，水平分速度不变，竖直分速度先减小后增大">' +
+        '<defs><marker id="arrow-oblique-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M20 150 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M40 150 Q170 18 300 150" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M40 150 L104 106" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-oblique-v)"/>' +
+        '<text x="56" y="132" font-size="12" fill="#b45f3a">v₀</text>' +
+        '<text x="112" y="148" font-size="12" fill="#2a6d84">θ</text>' +
+        '<text x="150" y="40" font-size="12" fill="#6f7d7b">最高点 vy = 0</text>' +
+        '</svg>';
+    },
+    experiment: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="斜槽末端水平，小球做平抛运动">' +
+        '<path d="M30 36 L140 112" stroke="#2f3a3a" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M140 112 H200" stroke="#2f3a3a" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="150" cy="106" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M158 106 Q240 106 300 150" fill="none" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<path d="M20 158 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="30" y="26" font-size="12" fill="#6f7d7b">斜槽</text>' +
+        '<text x="150" y="134" font-size="12" fill="#2a6d84">末端水平</text>' +
+        '<text x="220" y="170" font-size="12" fill="#2a6d84">轨迹是抛物线</text>' +
+        '</svg>';
+    },
+    "circle-motion": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="圆周运动的线速度沿切线，半径指向圆心">' +
+        '<defs><marker id="arrow-cm-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="160" cy="92" r="58" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="218" cy="92" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M160 92 H218" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M218 92 L282 56" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-cm-v)"/>' +
+        '<text x="166" y="84" font-size="12" fill="#6f7d7b">r</text>' +
+        '<text x="252" y="44" font-size="12" fill="#b45f3a">v 切线</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">线速度沿切线，角速度看转过的角度</text>' +
+        '</svg>';
+    },
+    gear: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="皮带传动边缘线速度相同，同轴转动角速度相同">' +
+        '<circle cx="108" cy="92" r="44" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="242" cy="92" r="28" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M108 48 L242 64" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<path d="M108 136 L242 120" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<text x="78" y="96" font-size="12" fill="#2f3a3a">ω₁</text>' +
+        '<text x="230" y="96" font-size="12" fill="#2f3a3a">ω₂</text>' +
+        '<text x="132" y="34" font-size="12" fill="#2a6d84">边缘 v 相同</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">同轴 ω 相同；皮带传动边缘 v 相同</text>' +
+        '</svg>';
+    },
+    centripetal: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="向心力和向心加速度指向圆心">' +
+        '<defs>' +
+        '<marker id="arrow-cp-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-cp-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<circle cx="170" cy="92" r="58" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="228" cy="92" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M228 92 L178 92" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-cp-f)"/>' +
+        '<path d="M228 92 L292 56" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-cp-v)"/>' +
+        '<text x="182" y="84" font-size="12" fill="#b45f3a">F 向心</text>' +
+        '<text x="258" y="44" font-size="12" fill="#2a6d84">v</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">向心力、向心加速度都指向圆心</text>' +
+        '</svg>';
+    },
+    "centripetal-source": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="绳的拉力提供向心力">' +
+        '<defs><marker id="arrow-cs-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="150" cy="92" r="6" fill="#2f3a3a"/>' +
+        '<circle cx="260" cy="92" r="14" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M236 92 H160" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-cs-f)"/>' +
+        '<text x="180" y="82" font-size="12" fill="#b45f3a">绳的拉力</text>' +
+        '<text x="138" y="116" font-size="12" fill="#6f7d7b">圆心</text>' +
+        '<path d="M260 78 V46" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<text x="270" y="52" font-size="12" fill="#2a6d84">v</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">向心力由实际存在的力提供，不是额外画的力</text>' +
+        '</svg>';
+    },
+    turn: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="汽车水平转弯，静摩擦力提供向心力">' +
+        '<defs><marker id="arrow-turn-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M40 140 Q170 40 300 140" fill="none" stroke="#2f3a3a" stroke-width="4" stroke-dasharray="6 5"/>' +
+        '<rect x="190" y="54" width="52" height="28" rx="7" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="216" y="73" font-size="11" text-anchor="middle" fill="#2f3a3a">汽车</text>' +
+        '<path d="M204 82 L160 112" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-turn-f)"/>' +
+        '<text x="120" y="126" font-size="12" fill="#b45f3a">静摩擦</text>' +
+        '<text x="40" y="166" font-size="12" fill="#2a6d84">转弯半径越小，需要的向心力越大</text>' +
+        '</svg>';
+    },
+    conical: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="圆锥摆，绳拉力与重力的合力提供向心力">' +
+        '<path d="M170 20 V44" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M170 44 L236 124" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<ellipse cx="206" cy="124" rx="52" ry="14" fill="none" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<circle cx="236" cy="124" r="10" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M170 44 V150" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M236 136 V166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="178" y="152" font-size="12" fill="#2f3a3a">mg</text>' +
+        '<text x="184" y="86" font-size="12" fill="#b45f3a">T</text>' +
+        '<text x="180" y="60" font-size="12" fill="#6f7d7b">θ</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">竖直平衡，水平分量提供向心力</text>' +
+        '</svg>';
+    },
+    "vertical-circle": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="竖直面圆周运动最高点和最低点的受力">' +
+        '<circle cx="170" cy="90" r="58" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="170" cy="32" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="170" cy="148" r="8" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M170 40 V68" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 140 V112" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="184" y="52" font-size="11" fill="#2f3a3a">mg</text>' +
+        '<text x="184" y="132" font-size="11" fill="#2f3a3a">N</text>' +
+        '<text x="50" y="36" font-size="12" fill="#b45f3a">最高点</text>' +
+        '<text x="50" y="160" font-size="12" fill="#2a6d84">最低点</text>' +
+        '<text x="24" y="176" font-size="12" fill="#2a6d84">最高点重力也向下，最低点支持力向上</text>' +
+        '</svg>';
+    },
+    centrifugal: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="向心力不足时物体做离心运动">' +
+        '<defs><marker id="arrow-cf-out" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<circle cx="160" cy="92" r="58" fill="none" stroke="#2f3a3a" stroke-width="4" stroke-dasharray="5 5"/>' +
+        '<circle cx="218" cy="92" r="8" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M218 92 L298 48" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-cf-out)"/>' +
+        '<text x="246" y="38" font-size="12" fill="#b45f3a">沿切线飞出</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">向心力不足，物体向外跑</text>' +
+        '</svg>';
+    },
+    "circular-life": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="汽车过拱桥最高点，支持力小于重力">' +
+        '<path d="M30 140 Q170 30 310 140" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="144" y="64" width="52" height="26" rx="7" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 90 V130" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M170 64 V42" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="184" y="120" font-size="11" fill="#2f3a3a">mg</text>' +
+        '<text x="184" y="54" font-size="11" fill="#b45f3a">N</text>' +
+        '<text x="30" y="166" font-size="12" fill="#2a6d84">拱桥最高点 N &lt; mg，失重</text>' +
+        '</svg>';
+    },
+    orbit: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="行星绕太阳的椭圆轨道，太阳在焦点上">' +
+        '<ellipse cx="170" cy="92" rx="112" ry="56" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="132" cy="92" r="18" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="132" y="97" font-size="11" text-anchor="middle" fill="#2f3a3a">太阳</text>' +
+        '<circle cx="274" cy="63" r="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="286" y="58" font-size="11" fill="#2a6d84">行星</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">轨道是椭圆，太阳在焦点上</text>' +
+        '</svg>';
+    },
+    gravity: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个物体之间的万有引力大小相等方向相反">' +
+        '<defs>' +
+        '<marker id="arrow-g-left" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-g-right" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<circle cx="74" cy="90" r="26" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="74" y="96" font-size="13" text-anchor="middle" fill="#2f3a3a">m₁</text>' +
+        '<circle cx="266" cy="90" r="34" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="266" y="96" font-size="13" text-anchor="middle" fill="#2f3a3a">m₂</text>' +
+        '<path d="M100 82 H178" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-g-left)"/>' +
+        '<path d="M240 100 H162" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-g-right)"/>' +
+        '<text x="136" y="66" font-size="12" fill="#b45f3a">F</text>' +
+        '<text x="166" y="120" font-size="12" fill="#2a6d84">F</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">万有引力大小相等、方向相反</text>' +
+        '</svg>';
+    },
+    earth: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="地球质量与半径，地面物体重力近似等于万有引力">' +
+        '<defs><marker id="arrow-earth-g" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<circle cx="170" cy="110" r="54" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="170" y="116" font-size="15" text-anchor="middle" fill="#2f3a3a">地球 M</text>' +
+        '<circle cx="170" cy="30" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M170 42 V78" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-earth-g)"/>' +
+        '<text x="180" y="66" font-size="12" fill="#2f3a3a">mg</text>' +
+        '<text x="226" y="92" font-size="12" fill="#6f7d7b">R</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">mg ≈ GMm/R²，可求地球质量</text>' +
+        '</svg>';
+    },
+    rocket: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="火箭发射与三个宇宙速度">' +
+        '<path d="M170 24 Q190 60 190 100 H150 Q150 60 170 24Z" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="170" cy="62" r="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M150 100 L136 124 H164 Z" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M190 100 L204 124 H176 Z" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M170 124 V154" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="24" y="40" font-size="12" fill="#b45f3a">7.9 km/s 绕地</text>' +
+        '<text x="24" y="62" font-size="12" fill="#2a6d84">11.2 km/s 离地</text>' +
+        '<text x="24" y="84" font-size="12" fill="#6f7d7b">16.7 km/s 出太阳系</text>' +
+        '<text x="224" y="166" font-size="12" fill="#2a6d84">速度越大，飞得越远</text>' +
+        '</svg>';
+    },
+    "transfer-orbit": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="卫星从低轨道加速进入高轨道">' +
+        '<circle cx="170" cy="92" r="30" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="170" cy="92" r="64" fill="none" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<circle cx="170" cy="92" r="9" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="234" cy="92" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M218 76 L244 56" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="250" y="54" font-size="12" fill="#b45f3a">加速</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">低轨道加速，进入高轨道</text>' +
+        '</svg>';
+    },
+    relativity: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="高速运动时时间变慢、长度缩短">' +
+        '<circle cx="110" cy="92" r="46" fill="#fff" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M110 92 V62 M110 92 H134" stroke="#2f3a3a" stroke-width="3" stroke-linecap="round"/>' +
+        '<text x="84" y="156" font-size="12" fill="#2f3a3a">钟慢</text>' +
+        '<path d="M210 62 H300 M210 92 H270" stroke="#8ed1e8" stroke-width="4" stroke-linecap="round"/>' +
+        '<text x="220" y="126" font-size="12" fill="#2a6d84">尺缩</text>' +
+        '<text x="24" y="176" font-size="12" fill="#2a6d84">接近光速时，时间和空间都会变</text>' +
+        '</svg>';
+    },
+    work: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="力与位移成夹角时做功">' +
+        '<defs>' +
+        '<marker id="arrow-work-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-work-l" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<path d="M20 142 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="76" y="96" width="100" height="46" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="126" y="124" font-size="12" text-anchor="middle" fill="#2f3a3a">箱子</text>' +
+        '<path d="M176 110 L260 66" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-work-f)"/>' +
+        '<text x="232" y="58" font-size="12" fill="#b45f3a">F</text>' +
+        '<path d="M176 124 H286" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-work-l)"/>' +
+        '<text x="226" y="140" font-size="12" fill="#2f3a3a">l</text>' +
+        '<text x="184" y="104" font-size="12" fill="#6f7d7b">α</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">W = Flcosα，力和位移夹角很关键</text>' +
+        '</svg>';
+    },
+    power: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="起重机做功，功率等于功除以时间">' +
+        '<path d="M70 24 V130" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M70 30 H240" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M220 30 V84" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<rect x="196" y="84" width="48" height="34" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="220" y="106" font-size="12" text-anchor="middle" fill="#2f3a3a">货物</text>' +
+        '<text x="80" y="54" font-size="12" fill="#6f7d7b">起重机</text>' +
+        '<text x="24" y="168" font-size="12" fill="#2a6d84">P = W/t，做功越快功率越大</text>' +
+        '</svg>';
+    },
+    potential: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="物体在高度 h 处具有重力势能">' +
+        '<path d="M30 146 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="150" y="58" width="56" height="40" rx="7" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M226 58 V146" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M220 58 H232 M220 146 H232" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="238" y="106" font-size="12" fill="#6f7d7b">h</text>' +
+        '<text x="170" y="82" font-size="12" text-anchor="middle" fill="#2f3a3a">m</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">Ep = mgh，h 相对零势能面</text>' +
+        '</svg>';
+    },
+    "spring-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="弹簧形变具有弹性势能">' +
+        '<path d="M30 96 H80" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M80 96 l14 -14 l14 28 l14 -28 l14 28 l14 -28 l14 28 l14 -28 l14 28" fill="none" stroke="#8ed1e8" stroke-width="4" stroke-linejoin="round"/>' +
+        '<rect x="210" y="78" width="70" height="36" rx="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="245" y="101" font-size="12" text-anchor="middle" fill="#2f3a3a">m</text>' +
+        '<path d="M280 114 H316" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="24" y="158" font-size="12" fill="#2a6d84">形变量越大，弹性势能越大</text>' +
+        '</svg>';
+    },
+    kinetic: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="运动的汽车具有动能">' +
+        '<defs><marker id="arrow-kinetic-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="80" y="78" width="130" height="44" rx="12" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="112" cy="126" r="10" fill="#2f3a3a"/>' +
+        '<circle cx="180" cy="126" r="10" fill="#2f3a3a"/>' +
+        '<path d="M210 100 H300" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-kinetic-v)"/>' +
+        '<text x="146" y="104" font-size="12" text-anchor="middle" fill="#2f3a3a">m</text>' +
+        '<text x="244" y="90" font-size="12" fill="#b45f3a">v</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">Ek = ½mv²，速度平方</text>' +
+        '</svg>';
+    },
+    conservation: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="过山车下滑时重力势能转化为动能">' +
+        '<path d="M24 140 Q100 30 180 84 Q250 132 316 72" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="96" cy="58" r="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="72" y="42" font-size="12" fill="#b45f3a">重力势能大</text>' +
+        '<circle cx="254" cy="112" r="9" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="232" y="140" font-size="12" fill="#2a6d84">动能大</text>' +
+        '<text x="24" y="172" font-size="12" fill="#2a6d84">只有重力做功，机械能守恒</text>' +
+        '</svg>';
+    },
+    "experiment-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="重物自由下落，验证机械能守恒">' +
+        '<path d="M70 24 V150" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M70 40 H160" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="142" y="56" width="36" height="28" rx="5" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M160 84 V140" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<path d="M196 40 V150" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<path d="M190 60 H202 M190 100 H202 M190 140 H202" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="208" y="98" font-size="12" fill="#6f7d7b">h</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">验证 gh = ½v²，质量可以约掉</text>' +
+        '</svg>';
+    },
+    energy: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="能量在不同形式之间转化，总量不变">' +
+        '<circle cx="76" cy="86" r="26" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="76" y="92" font-size="12" text-anchor="middle" fill="#2f3a3a">光</text>' +
+        '<circle cx="170" cy="86" r="26" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="92" font-size="12" text-anchor="middle" fill="#2f3a3a">热</text>' +
+        '<circle cx="264" cy="86" r="26" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="264" y="92" font-size="12" text-anchor="middle" fill="#2f3a3a">动</text>' +
+        '<path d="M104 86 H142 M198 86 H236" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="24" y="156" font-size="12" fill="#2a6d84">能量会转化或转移，总量不变</text>' +
+        '</svg>';
+    },
+    "xt-graph": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="位移时间图像，斜率表示速度">' +
+        '<path d="M40 24 V146 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M52 138 L286 50" stroke="#ff9b71" stroke-width="4" stroke-linecap="round"/>' +
+        '<text x="26" y="34" font-size="12" fill="#6f7d7b">x</text>' +
+        '<text x="306" y="164" font-size="12" fill="#6f7d7b">t</text>' +
+        '<text x="170" y="82" font-size="12" fill="#b45f3a">斜率 = 速度</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">水平线表示静止，图线不是轨迹</text>' +
+        '</svg>';
+    },
+    ticker: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="打点计时器纸带，点距越来越大">' +
+        '<rect x="20" y="74" width="300" height="34" rx="6" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="48" cy="91" r="4" fill="#2f3a3a"/>' +
+        '<circle cx="88" cy="91" r="4" fill="#2f3a3a"/>' +
+        '<circle cx="140" cy="91" r="4" fill="#2f3a3a"/>' +
+        '<circle cx="204" cy="91" r="4" fill="#2f3a3a"/>' +
+        '<circle cx="280" cy="91" r="4" fill="#2f3a3a"/>' +
+        '<path d="M48 116 V140 M88 116 V140 M140 116 V140 M204 116 V140 M280 116 V140" stroke="#8ed1e8" stroke-width="2"/>' +
+        '<text x="24" y="58" font-size="12" fill="#6f7d7b">纸带</text>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">点距越大，速度越大；T=0.02 s</text>' +
+        '</svg>';
+    },
+    "vt-mid": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="匀变速直线运动中间时刻速度等于平均速度">' +
+        '<path d="M40 24 V146 H318" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M52 132 L286 54" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M169 132 V94" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<circle cx="169" cy="94" r="6" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="34" y="136" font-size="12" fill="#2f3a3a">v₀</text>' +
+        '<text x="290" y="58" font-size="12" fill="#2f3a3a">v</text>' +
+        '<text x="174" y="86" font-size="11" fill="#2a6d84">v(t/2)</text>' +
+        '<text x="220" y="150" font-size="12" fill="#6f7d7b">t/2</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">中间时刻速度 = 平均速度</text>' +
+        '</svg>';
+    },
+    ratio: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="初速度为零的匀加速运动位移比 1 比 3 比 5">' +
+        '<path d="M40 146 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="60" y="126" width="48" height="20" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="130" y="86" width="48" height="60" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="200" y="46" width="48" height="100" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="74" y="164" font-size="12" fill="#6f7d7b">第1段</text>' +
+        '<text x="144" y="164" font-size="12" fill="#6f7d7b">第2段</text>' +
+        '<text x="214" y="164" font-size="12" fill="#6f7d7b">第3段</text>' +
+        '<text x="286" y="80" font-size="12" fill="#b45f3a">1:3:5</text>' +
+        '</svg>';
+    },
+    brake: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="汽车刹车后停下，先求刹车时间">' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="50" y="88" width="100" height="36" rx="10" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="76" cy="128" r="8" fill="#2f3a3a"/>' +
+        '<circle cx="124" cy="128" r="8" fill="#2f3a3a"/>' +
+        '<path d="M150 106 H280" stroke="#ff9b71" stroke-width="4" stroke-dasharray="6 5"/>' +
+        '<path d="M280 88 V124" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="258" y="82" font-size="12" fill="#2f3a3a">停</text>' +
+        '<text x="46" y="80" font-size="12" fill="#6f7d7b">v₀</text>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">先算刹车时间 t_s=v₀/|a|</text>' +
+        '</svg>';
+    },
+    chase: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="后车追前车，速度相等时距离取极值">' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="42" y="92" width="78" height="32" rx="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="210" y="92" width="78" height="32" rx="9" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M128 108 H198" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="148" y="98" font-size="12" fill="#6f7d7b">距离</text>' +
+        '<text x="48" y="82" font-size="12" fill="#b45f3a">后车</text>' +
+        '<text x="220" y="82" font-size="12" fill="#2a6d84">前车</text>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">速度相等时，距离最大或最小</text>' +
+        '</svg>';
+    },
+    "force-analysis": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="斜面上物体的受力分析">' +
+        '<defs>' +
+        '<marker id="arrow-fa-g" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '<marker id="arrow-fa-n" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<path d="M40 146 L300 146 L40 56 Z" fill="#fff8e3" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="118" y="82" width="54" height="34" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3" transform="rotate(-28 145 99)"/>' +
+        '<path d="M145 100 V150" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-fa-g)"/>' +
+        '<path d="M145 100 L190 70" stroke="#8ed1e8" stroke-width="3" marker-end="url(#arrow-fa-n)"/>' +
+        '<path d="M136 104 L92 128" stroke="#b45f3a" stroke-width="3" marker-end="url(#arrow-fa-g)"/>' +
+        '<text x="154" y="146" font-size="12" fill="#2f3a3a">G</text>' +
+        '<text x="194" y="66" font-size="12" fill="#2a6d84">N</text>' +
+        '<text x="82" y="140" font-size="12" fill="#b45f3a">f</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">先重力，再接触力；每个力都有施力物体</text>' +
+        '</svg>';
+    },
+    "dynamic-balance": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="三力平衡构成封闭三角形">' +
+        '<defs><marker id="arrow-db" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
+        '<path d="M70 140 L170 46 L286 120 Z" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M70 140 L170 46" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-db)"/>' +
+        '<path d="M170 46 L286 120" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-db)"/>' +
+        '<path d="M286 120 L70 140" stroke="#8fd3b0" stroke-width="4" marker-end="url(#arrow-db)"/>' +
+        '<text x="96" y="76" font-size="12" fill="#b45f3a">F₁</text>' +
+        '<text x="228" y="70" font-size="12" fill="#2a6d84">F₂</text>' +
+        '<text x="166" y="142" font-size="12" fill="#2e7d5b">G</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">三力首尾相接，合力为 0</text>' +
+        '</svg>';
+    },
+    "friction-critical": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="物体刚好要滑动时静摩擦力达到最大">' +
+        '<defs>' +
+        '<marker id="arrow-fc-p" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-fc-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="100" y="80" width="100" height="60" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M200 104 H286" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-fc-p)"/>' +
+        '<path d="M100 122 H36" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fc-f)"/>' +
+        '<text x="228" y="94" font-size="12" fill="#b45f3a">推力</text>' +
+        '<text x="42" y="112" font-size="12" fill="#2f3a3a">静摩擦</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">刚要滑动时 f_max = μN</text>' +
+        '</svg>';
+    },
+    "experiment-newton": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="探究加速度与力、质量关系的实验装置">' +
+        '<path d="M30 120 H240" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<rect x="70" y="92" width="70" height="28" rx="7" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="88" cy="122" r="7" fill="#2f3a3a"/>' +
+        '<circle cx="124" cy="122" r="7" fill="#2f3a3a"/>' +
+        '<path d="M140 106 H210" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<circle cx="226" cy="106" r="10" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M226 116 V146" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<rect x="214" y="146" width="26" height="22" rx="4" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="60" y="82" font-size="12" fill="#6f7d7b">小车</text>' +
+        '<text x="242" y="160" font-size="12" fill="#b45f3a">砝码</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">先平衡摩擦力；砝码质量远小于小车质量</text>' +
+        '</svg>';
+    },
+    connected: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个物体用绳连接，一起加速">' +
+        '<defs><marker id="arrow-conn-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="52" y="92" width="68" height="40" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="176" y="92" width="68" height="40" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M120 112 H176" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M244 112 H308" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-conn-f)"/>' +
+        '<text x="78" y="118" font-size="12" fill="#2f3a3a">m₁</text>' +
+        '<text x="202" y="118" font-size="12" fill="#2f3a3a">m₂</text>' +
+        '<text x="252" y="100" font-size="12" fill="#b45f3a">F</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">整体求加速度，隔离求绳的拉力</text>' +
+        '</svg>';
+    },
+    conveyor: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="物体放在传送带上，先加速后同速">' +
+        '<defs><marker id="arrow-conv-v" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker></defs>' +
+        '<rect x="30" y="96" width="280" height="14" rx="7" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="48" cy="118" r="12" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="292" cy="118" r="12" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="140" y="66" width="56" height="30" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M196 80 H276" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-conv-v)"/>' +
+        '<text x="154" y="58" font-size="12" fill="#2f3a3a">行李</text>' +
+        '<text x="220" y="70" font-size="12" fill="#b45f3a">传送带 v</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">同速前有摩擦，同速后一起匀速</text>' +
+        '</svg>';
+    },
+    orthogonal: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="把斜向上的力分解为水平和竖直两个分力">' +
+        '<defs>' +
+        '<marker id="arrow-orth-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-orth-c" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '</defs>' +
+        '<path d="M50 140 H310 M50 140 V34" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M50 140 L220 66" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-orth-f)"/>' +
+        '<path d="M50 140 H220" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<path d="M220 140 V66" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<text x="228" y="62" font-size="12" fill="#b45f3a">F</text>' +
+        '<text x="126" y="132" font-size="12" fill="#2a6d84">Fx = Fcosθ</text>' +
+        '<text x="228" y="112" font-size="12" fill="#2a6d84">Fy = Fsinθ</text>' +
+        '<text x="70" y="128" font-size="12" fill="#6f7d7b">θ</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">平衡时 x、y 两个方向合力都为 0</text>' +
+        '</svg>';
+    },
+    "board-block": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="木板上的滑块，可能相对滑动或一起运动">' +
+        '<defs>' +
+        '<marker id="arrow-bb-pull" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
+        '<marker id="arrow-bb-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
+        '</defs>' +
+        '<path d="M20 146 H320" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="50" y="108" width="240" height="26" rx="5" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="120" y="72" width="70" height="36" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M190 88 H276" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-bb-pull)"/>' +
+        '<path d="M120 98 H60" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-bb-f)"/>' +
+        '<text x="136" y="96" font-size="12" fill="#2f3a3a">滑块</text>' +
+        '<text x="90" y="126" font-size="12" fill="#6f7d7b">木板</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">先判断是否相对滑动，再分别列方程</text>' +
+        '</svg>';
+    },
+    apple: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="苹果只受重力下落，羽毛受空气阻力下落慢">' +
+        '<path d="M30 24 V150" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M30 150 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle class="fall-apple" cx="120" cy="46" r="16" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M120 30 q6 -12 16 -12" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M120 62 V132" stroke="#8ed1e8" stroke-width="3" stroke-dasharray="6 6"/>' +
+        '<path d="M120 142 l-6 -10 h12 z" fill="#2f3a3a"/>' +
+        '<text x="142" y="100" font-size="13" fill="#2a6d84">只受重力</text>' +
+        '<path d="M230 50 q14 -18 28 0 q-14 18 -28 0" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="222" y="92" font-size="12" fill="#6f7d7b">羽毛：空气阻力大</text>' +
+        '<text x="222" y="114" font-size="12" fill="#6f7d7b">下落得慢</text>' +
+        '</svg>';
+    }
+  };
+
+  var islandArt =
+    '<div class="island-art" aria-hidden="true">' +
+    '<svg viewBox="0 0 200 140">' +
+    '<ellipse cx="100" cy="122" rx="82" ry="11" fill="#e8ddc9" opacity=".55"/>' +
+    '<path d="M28 102 Q100 62 172 102 Q100 132 28 102Z" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="4"/>' +
+    '<path d="M78 78 V52" stroke="#2f3a3a" stroke-width="4"/>' +
+    '<path d="M78 52 q-22 -2 -28 -18 q22 -2 28 18" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+    '<circle cx="124" cy="74" r="17" fill="#ff9b71" stroke="#2f3a3a" stroke-width="4"/>' +
+    '<text x="124" y="82" font-size="18" text-anchor="middle" fill="#2f3a3a">v</text>' +
+    '<path d="M40 112 q10 -10 20 0" stroke="#2f3a3a" stroke-width="3" fill="none"/>' +
+    '<path d="M146 112 q10 -10 20 0" stroke="#2f3a3a" stroke-width="3" fill="none"/>' +
+    '</svg></div>';
+
+  function renderHome() {
+    document.title = "物理小岛 · 一张一张来";
+    var last = state.lastCardId ? findCard(state.lastCardId) : null;
+    var activeBook = null;
+    for (var bi = 0; bi < books.length; bi++) {
+      if (books[bi].id === state.bookId) activeBook = books[bi];
+    }
+    if (!activeBook) {
+      activeBook = last ? last.book : books[0];
+      state.bookId = activeBook.id;
+      saveState();
+    }
+
+    var bookCards = cards.filter(function (card) {
+      return card.book.id === activeBook.id;
+    });
+    var bookTotal = bookCards.length;
+    var seenCount = bookCards.filter(function (card) { return state.seen[card.id]; }).length;
+    var confusedCount = bookCards.filter(function (card) { return state.confused[card.id]; }).length;
+    var unseenCount = bookTotal - seenCount;
+    var target = last || bookCards[0] || cards[0];
+    var continueLabel = last ? "继续上次：" + last.title : "从第一张开始";
+
+    var progressBits = esc(activeBook.title) + "：已看 <b>" + seenCount + "</b> / " + bookTotal + " 张";
+    if (confusedCount) progressBits += " · 待再看 <b>" + confusedCount + "</b> 张";
+
+    var bookTabs = books.map(function (book) {
+      var active = book.id === activeBook.id;
+      return '<button class="book-tab' + (active ? " active" : "") + '" type="button" data-book="' + esc(book.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        esc(book.title) + ' <b>' + book.cardCount + '</b>' +
+        '</button>';
+    }).join("");
+
+    var filters = [
+      { id: "all", label: "全部", count: bookTotal },
+      { id: "confused", label: "待再看", count: confusedCount },
+      { id: "unseen", label: "没看过", count: unseenCount },
+      { id: "seen", label: "看过", count: seenCount }
+    ];
+
+    var filterHtml = filters.map(function (item) {
+      var active = state.filter === item.id;
+      return '<button class="filter-chip' + (active ? " active" : "") + '" type="button" data-filter="' + item.id + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        esc(item.label) + ' <b>' + item.count + '</b>' +
+        '</button>';
+    }).join("");
+
+    var chaptersHtml = activeBook.chapters.map(function (chapter) {
+      var chapterCards = chapter.cards.map(function (raw) {
+        return findCard(raw.id);
+      }).filter(function (card) {
+        return card && matchesFilter(card);
+      });
+      if (!chapterCards.length) return "";
+
+      var open = !chapterCollapsed(chapter, last);
+      var chapterConfused = chapterCards.filter(function (card) {
+        return state.confused[card.id];
+      }).length;
+      var meta = chapterCards.length + " 张";
+      if (chapterConfused) meta += " · 待再看 " + chapterConfused;
+
+      var rows = chapterCards.map(function (card) {
+        var tagText = card.badge;
+        var tagClass = "";
+        if (state.confused[card.id]) {
+          tagText = "待再看";
+          tagClass = "confused";
+        } else if (state.seen[card.id]) {
+          tagText = "看过";
+          tagClass = "done";
+        }
+        return '<a class="card-row" href="#/card/' + encodeURIComponent(card.id) + '">' +
+          '<span class="card-num">' + pad(card.bookIndex + 1) + '</span>' +
+          '<span class="card-row-main"><strong>' + esc(card.title) + '</strong><span>' + esc(card.subtitle) + '</span></span>' +
+          '<span class="tag ' + tagClass + '">' + esc(tagText) + '</span>' +
+          '</a>';
+      }).join("");
+
+      return '<details class="chapter-card" data-chapter="' + esc(chapter.id) + '"' + (open ? " open" : "") + '>' +
+        '<summary class="chapter-head">' +
+        '<span class="chapter-dot ' + esc(chapter.color) + '"></span>' +
+        '<span class="chapter-title"><span class="chapter-name">' + esc(chapter.number + " " + chapter.title) + '</span><span class="chapter-blurb">' + esc(chapter.blurb) + '</span></span>' +
+        '<span class="chapter-count">' + esc(meta) + '</span>' +
+        '<span class="chapter-caret" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="card-list">' + rows + '</div>' +
+        '</details>';
+    }).join("");
+
+    var emptyHtml = '<div class="empty-state">这一栏还没有卡片。换个筛选看看，或者继续往下学。</div>';
+
+    app.innerHTML = '<section class="hero">' +
+      islandArt +
+      '<p class="eyebrow">人教版 · 高中物理</p>' +
+      '<h1>物理小岛</h1>' +
+      '<p class="hero-sub">从今天开始，一张一张来。先看懂，再记住。</p>' +
+      '<div class="continue-wrap">' +
+      '<button class="btn btn-primary btn-wide" id="continue-btn">' + esc(continueLabel) + '</button>' +
+      '<span class="continue-hint">每次打开，都会从上次那张接着看</span>' +
+      '</div>' +
+      '<div class="progress-note">' + progressBits + '</div>' +
+      '</section>' +
+      '<section class="book-tabs" role="group" aria-label="选择教材">' + bookTabs + '</section>' +
+      '<section class="filter-row" role="group" aria-label="按状态筛选">' + filterHtml + '</section>' +
+      '<section class="chapters">' + (chaptersHtml || emptyHtml) + '</section>';
+
+    document.getElementById("continue-btn").addEventListener("click", function () {
+      location.hash = "#/card/" + encodeURIComponent(target.id);
+    });
+
+    app.querySelectorAll(".book-tab").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.bookId = button.getAttribute("data-book");
+        saveState();
+        renderHome();
+      });
+    });
+
+    app.querySelectorAll(".filter-chip").forEach(function (button) {
+      button.addEventListener("click", function () {
+        setFilter(button.getAttribute("data-filter"));
+      });
+    });
+
+    app.querySelectorAll(".chapter-card").forEach(function (details) {
+      details.addEventListener("toggle", function () {
+        state.collapsed[details.getAttribute("data-chapter")] = !details.open;
+        saveState();
+      });
+    });
+  }
+
+  function setFilter(filter) {
+    var previous = state.filter;
+    state.filter = filter;
+    if (filter === "all") {
+      if (previous !== "all") state.collapsed = {};
+    } else {
+      books.forEach(function (book) {
+        book.chapters.forEach(function (chapter) {
+          var hasMatch = chapter.cards.some(function (raw) {
+            var card = findCard(raw.id);
+            return card && matchesFilter(card);
+          });
+          if (hasMatch) state.collapsed[chapter.id] = false;
+        });
+      });
+    }
+    saveState();
+    renderHome();
+  }
+
+  function renderCard(id) {
+    var card = findCard(id);
+    if (!card) {
+      renderHome();
+      return;
+    }
+
+    state.bookId = card.book.id;
+    markSeen(card);
+    document.title = card.title + " · 物理小岛";
+
+    var total = cards.length;
+    var bookTotal = cards.filter(function (item) {
+      return item.book.id === card.book.id;
+    }).length;
+    var pct = Math.round(((card.bookIndex + 1) / bookTotal) * 100);
+    var prev = card.index > 0 ? cards[card.index - 1] : null;
+    var next = card.index < total - 1 ? cards[card.index + 1] : null;
+
+    var explainHtml = card.explain.map(function (paragraph) {
+      return "<p>" + fmt(paragraph) + "</p>";
+    }).join("");
+
+    var visualHtml = visuals[card.visual] ? '<div class="visual">' + visuals[card.visual]() + '</div>' : "";
+
+    var formulaHtml = "";
+    if (card.formula) {
+      formulaHtml = '<section class="block">' +
+        '<h2><span class="icon">🧮</span>公式</h2>' +
+        '<div class="formula-box">' + renderFormula(card.formula.latex) + '</div>' +
+        '<p class="formula-note">' + esc(card.formula.note) + '</p>' +
+        '</section>';
+    }
+
+    var symbolsHtml = "";
+    if (card.symbols && card.symbols.length) {
+      symbolsHtml = '<section class="block">' +
+        '<h2><span class="icon">🔤</span>符号和单位</h2>' +
+        '<div class="symbol-grid">' +
+        card.symbols.map(function (row) {
+          return '<div class="symbol"><b>' + esc(row[0]) + '</b><span>' + esc(row[1]) + '</span><em>' + esc(row[2]) + '</em></div>';
+        }).join("") +
+        '</div></section>';
+    }
+
+    var conditionsHtml = '<section class="block">' +
+      '<h2><span class="icon">✅</span>什么时候能用</h2>' +
+      '<ul class="condition-list">' +
+      card.conditions.map(function (item) { return "<li>" + fmt(item) + "</li>"; }).join("") +
+      '</ul></section>';
+
+    var quizHtml = card.quiz.map(function (quiz, qi) {
+      return '<div class="quiz-item" data-type="choice" data-qi="' + qi + '">' +
+        '<p class="quiz-q">' + (qi + 1) + '. ' + fmt(quiz.q) + '</p>' +
+        '<div class="quiz-options">' +
+        quiz.options.map(function (option) {
+          return '<button class="quiz-option" type="button" data-option="' + esc(option) + '">' + esc(option) + '</button>';
+        }).join("") +
+        '</div>' +
+        '<p class="feedback" aria-live="polite"></p>' +
+        '</div>';
+    }).join("");
+
+    var prevHtml = prev
+      ? '<button class="back-btn" id="prev-btn" type="button">← 上一张：' + esc(prev.title) + '</button>'
+      : "";
+
+    var confusedOn = !!state.confused[card.id];
+
+    app.innerHTML = '<article class="card-page">' +
+      '<div class="card-top">' +
+      '<button class="back-btn" id="back-btn" type="button">← 回目录</button>' +
+      '<span class="card-progress-text">第 ' + (card.bookIndex + 1) + ' / ' + bookTotal + ' 张</span>' +
+      '</div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<header class="card-head">' +
+      '<p class="card-kicker">' + esc(card.book.title + " · " + card.chapter.number) + '</p>' +
+      '<span class="badge">' + esc(card.badge) + '</span>' +
+      '<h1>' + esc(card.title) + '</h1>' +
+      '<p class="card-sub">' + esc(card.subtitle) + '</p>' +
+      '</header>' +
+      '<section class="scene"><span class="scene-emoji">' + esc(card.sceneEmoji) + '</span><p>' + fmt(card.scene) + '</p></section>' +
+      visualHtml +
+      '<section class="block explain">' +
+      '<h2><span class="icon">💬</span>先说人话</h2>' +
+      explainHtml +
+      '</section>' +
+      formulaHtml +
+      symbolsHtml +
+      conditionsHtml +
+      '<section class="block">' +
+      '<h2><span class="icon">🎵</span>口诀</h2>' +
+      '<div class="mnemonic">' + esc(card.mnemonic) + '</div>' +
+      '</section>' +
+      '<section class="block quiz">' +
+      '<h2><span class="icon">✏️</span>10 秒自测</h2>' +
+      quizHtml +
+      '</section>' +
+      '<p class="source">' + esc(card.source) + '</p>' +
+      '<div class="card-actions">' +
+      '<button class="btn btn-ghost confused-btn' + (confusedOn ? ' is-on' : '') + '" id="confused-btn" type="button">' + (confusedOn ? "已标记：待再看" : "我还没懂") + '</button>' +
+      '<button class="btn btn-primary" id="next-btn" type="button">' + (next ? "看完了，下一张 →" : "这一批看完啦，回目录") + '</button>' +
+      '</div>' +
+      prevHtml +
+      '</article>';
+
+    document.getElementById("back-btn").addEventListener("click", function () {
+      location.hash = "#/";
+    });
+
+    document.getElementById("next-btn").addEventListener("click", function () {
+      location.hash = next ? "#/card/" + encodeURIComponent(next.id) : "#/";
+    });
+
+    if (prev) {
+      document.getElementById("prev-btn").addEventListener("click", function () {
+        location.hash = "#/card/" + encodeURIComponent(prev.id);
+      });
+    }
+
+    var confusedBtn = document.getElementById("confused-btn");
+    confusedBtn.addEventListener("click", function () {
+      state.confused[card.id] = !state.confused[card.id];
+      saveState();
+      confusedBtn.classList.toggle("is-on", !!state.confused[card.id]);
+      confusedBtn.textContent = state.confused[card.id] ? "已标记：待再看" : "我还没懂";
+    });
+
+    bindQuiz(card);
+  }
+
+  function bindQuiz(card) {
+    var items = app.querySelectorAll(".quiz-item");
+    items.forEach(function (item, qi) {
+      var quiz = card.quiz[qi];
+      var feedback = item.querySelector(".feedback");
+      var quizKey = card.id + ":" + qi;
+      var buttons = item.querySelectorAll(".quiz-option");
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var picked = button.getAttribute("data-option");
+          buttons.forEach(function (b) {
+            b.disabled = true;
+            if (b.getAttribute("data-option") === quiz.answer) {
+              b.classList.add("correct");
+            }
+          });
+          if (picked === quiz.answer) {
+            feedback.className = "feedback ok";
+            feedback.textContent = "对了！" + quiz.why;
+            state.quiz[quizKey] = "ok";
+          } else {
+            button.classList.add("wrong");
+            feedback.className = "feedback retry";
+            feedback.textContent = "再看一眼上面的解释，不丢人。" + quiz.why;
+            state.quiz[quizKey] = "retry";
+          }
+          saveState();
+        });
+      });
+    });
+  }
+
+  function route() {
+    var hash = location.hash || "#/";
+    var match = hash.match(/^#\/card\/(.+)$/);
+    if (match) {
+      renderCard(decodeURIComponent(match[1]));
+    } else {
+      renderHome();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
