@@ -1853,7 +1853,7 @@ window.PHYSICS_CARDS = {
             "上一段末速度作为下一段初速度。"
           ],
           mnemonic: "多过程分段算，上一段末速是下一段初速。",
-          visual: "force-motion",
+          visual: "multi-process",
           quiz: [
             {
               type: "choice",

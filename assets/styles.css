@@ -554,6 +554,29 @@ button, input { font: inherit; color: inherit; }
   line-height: 1.6;
 }
 
+.explain .katex,
+.condition-list .katex,
+.mnemonic .katex,
+.quiz-q .katex,
+.quiz-option .katex,
+.formula-note .katex,
+.scene .katex,
+.card-sub .katex {
+  font-size: 1em;
+}
+
+.symbol b .katex,
+.symbol em .katex {
+  font-size: 1em;
+}
+
+.inline-formula-fallback {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--cream);
+  font-size: 0.92em;
+}
+
 .symbol-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

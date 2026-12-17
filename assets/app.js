@@ -101,8 +101,98 @@
     });
   }
 
+  var INLINE_MATH_RE = /(^|[^A-Za-z0-9])((?:T_?1\/2|[A-Za-zα-ωΑ-Ω]+\_[\u4e00-\u9fa5]+|[A-Za-zα-ωΑ-Ω]+\_[A-Za-z0-9]+|[A-Za-zα-ωΑ-Ω][0-9]+′|[A-Za-zα-ωΑ-Ω][0-9]+(?![A-Za-z0-9])|[A-Za-zα-ωΑ-Ω][0-9]+(?=[A-Za-z])|[A-Za-z][₀-₉]|[A-Za-z][\u4e00-\u9fa5]+|[ΔΣΩ][A-Za-z]+|[ΔΣΩθαβγλμωφρσενπ][A-Za-z]+|[θαβγλμωφρσενπ]|[A-Za-z]∞))(?![A-Za-z0-9′])/g;
+
+  function normalizeMath(value) {
+    var s = String(value);
+    var groups = [];
+
+    function stash(html) {
+      var key = "\uE200" + groups.length + "\uE201";
+      groups.push(html);
+      return key;
+    }
+
+    s = s.replace(/\\text\{[^}]*\}/g, stash);
+    s = s.replace(/([A-Za-z])([\u4e00-\u9fa5]+)/g, function (_, base, sub) {
+      return stash(base + "_{\\text{" + sub + "}}");
+    });
+
+    var subMap = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+    s = s.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, function (ch) { return "_" + subMap[ch]; });
+
+    var supMap = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
+    s = s.replace(/[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) {
+      var sign = m.charAt(0) === "⁻" ? "-" : (m.charAt(0) === "⁺" ? "+" : "");
+      var digits = m.replace(/[⁻⁺]/g, "").split("").map(function (ch) { return supMap[ch]; }).join("");
+      return "^{" + sign + digits + "}";
+    });
+
+    s = s.replace(/T_?1\/2/g, "T_{1/2}");
+    s = s.replace(/′/g, "'");
+    s = s.replace(/([A-Za-z])∞/g, "$1_{\\infty}");
+    s = s.replace(/_max/g, "_{\\text{max}}");
+    s = s.replace(/_min/g, "_{\\text{min}}");
+    s = s.replace(/_合/g, "_{\\text{合}}");
+    s = s.replace(/(^|[^A-Za-z0-9])([A-Za-z])_([A-Za-z0-9]+)/g, "$1$2_{$3}");
+    s = s.replace(/(^|[^A-Za-z0-9_{])([A-Za-z])([0-9]+)(?![A-Za-z0-9}])/g, "$1$2_{$3}");
+    s = s.replace(/(^|[^A-Za-z0-9_{])([A-Za-z])([0-9]+)(?=[A-Za-z])/g, "$1$2_{$3}");
+    s = s.replace(/(cos|sin|tan)(?![A-Za-z])/g, "\\$1 ");
+    s = s.replace(/[ΔΣΩθαβγλμωφρσενπ]/g, function (ch) {
+      return { "Δ": "\\Delta ", "Σ": "\\Sigma ", "Ω": "\\Omega ", "θ": "\\theta ", "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "λ": "\\lambda ", "μ": "\\mu ", "ω": "\\omega ", "φ": "\\phi ", "ρ": "\\rho ", "σ": "\\sigma ", "ε": "\\varepsilon ", "ν": "\\nu ", "π": "\\pi " }[ch];
+    });
+    s = s.replace(/(sqrt|√)\(([^()]*)\)/g, "\\sqrt{$2}");
+    s = s.replace(/½/g, "\\frac{1}{2}");
+    s = s.replace(/·/g, "\\cdot ");
+    s = s.replace(/×/g, "\\times ");
+    s = s.replace(/≈/g, "\\approx ");
+    s = s.replace(/≤/g, "\\le ");
+    s = s.replace(/≥/g, "\\ge ");
+    s = s.replace(/→/g, "\\to ");
+    s = s.replace(/↔/g, "\\leftrightarrow ");
+    s = s.replace(/°/g, "^{\\circ}");
+    s = s.replace(/…/g, "\\dots ");
+    s = s.replace(/∞/g, "\\infty ");
+    s = s.replace(/[\u4e00-\u9fa5]+/g, function (run) { return "\\text{" + run + "}"; });
+    s = s.replace(/\uE200(\d+)\uE201/g, function (_, i) { return groups[+i]; });
+    return s;
+  }
+
+  function renderInlineMath(value) {
+    var raw = String(value);
+    if (!raw.trim()) return "";
+    if (/^[\u4e00-\u9fa5]+$/.test(raw.trim())) return esc(raw);
+    if (window.katex && typeof window.katex.renderToString === "function") {
+      try {
+        return window.katex.renderToString(normalizeMath(raw), {
+          displayMode: false,
+          throwOnError: true
+        });
+      } catch (e) {
+        /* 落到下面的源码显示，保证页面还能看。 */
+      }
+    }
+    return '<code class="inline-formula-fallback">' + esc(raw) + '</code>';
+  }
+
   function fmt(value) {
-    return esc(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    var text = String(value);
+    var groups = [];
+
+    function stash(html) {
+      var key = "\uE100" + groups.length + "\uE101";
+      groups.push(html);
+      return key;
+    }
+
+    text = text.replace(/`([^`]+)`/g, function (_, body) {
+      return stash(renderInlineMath(body));
+    });
+    text = text.replace(INLINE_MATH_RE, function (_, prefix, token) {
+      return prefix + stash(renderInlineMath(token));
+    });
+    text = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    return text.replace(/\uE100(\d+)\uE101/g, function (_, i) { return groups[+i]; });
   }
 
   function renderFormula(latex) {
@@ -311,14 +401,14 @@
     parallelogram: function () {
       return '<svg viewBox="0 0 340 190" role="img" aria-label="平行四边形定则，F1 和 F2 的合力是对角线 F">' +
         '<defs><marker id="arrow-par" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
-        '<path d="M60 150 L180 62" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-par)"/>' +
-        '<text x="78" y="78" font-size="13" fill="#b45f3a">F₁</text>' +
-        '<path d="M60 150 H286" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-par)"/>' +
-        '<text x="268" y="170" font-size="13" fill="#2a6d84">F₂</text>' +
-        '<path d="M180 62 H286" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
-        '<path d="M286 150 V62" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
-        '<path d="M60 150 L286 62" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-par)"/>' +
-        '<text x="154" y="98" font-size="13" fill="#2f3a3a">F</text>' +
+        '<path d="M50 150 L170 70" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="82" y="76" font-size="13" fill="#b45f3a">F₁</text>' +
+        '<path d="M50 150 H190" stroke="#8ed1e8" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="196" y="168" font-size="13" fill="#2a6d84">F₂</text>' +
+        '<path d="M170 70 H310" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M190 150 L310 70" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<path d="M50 150 L310 70" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-par)"/>' +
+        '<text x="178" y="94" font-size="13" fill="#2f3a3a">F</text>' +
         '<text x="30" y="184" font-size="12" fill="#2a6d84">以 F₁、F₂ 为邻边，对角线就是合力 F</text>' +
         '</svg>';
     },
@@ -424,7 +514,7 @@
         '</svg>';
     },
     "force-motion": function () {
-      return '<svg viewBox="0 0 340 180" role="img" aria-label="受力情况和运动情况通过加速度联系起来">' +
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="受力情况通过加速度这座桥决定运动情况">' +
         '<defs><marker id="arrow-fm" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker></defs>' +
         '<rect x="18" y="56" width="92" height="56" rx="12" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
         '<text x="64" y="80" font-size="13" text-anchor="middle" fill="#2f3a3a">受力情况</text>' +
@@ -432,12 +522,25 @@
         '<rect x="230" y="56" width="92" height="56" rx="12" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
         '<text x="276" y="80" font-size="13" text-anchor="middle" fill="#2f3a3a">运动情况</text>' +
         '<text x="276" y="98" font-size="11" text-anchor="middle" fill="#6f7d7b">v、x、t</text>' +
-        '<path d="M110 74 H176" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fm)"/>' +
-        '<path d="M230 94 H164" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fm)"/>' +
-        '<rect x="140" y="112" width="60" height="38" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
-        '<text x="170" y="136" font-size="14" text-anchor="middle" fill="#2f3a3a">a</text>' +
-        '<path d="M170 112 V100" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<path d="M110 84 H222" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fm)"/>' +
+        '<rect x="140" y="62" width="60" height="44" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="79" font-size="11" text-anchor="middle" fill="#2f3a3a">a =</text>' +
+        '<text x="170" y="96" font-size="11" text-anchor="middle" fill="#2f3a3a">F合 / m</text>' +
+        '<text x="170" y="52" font-size="11" text-anchor="middle" fill="#b45f3a">桥梁</text>' +
         '<text x="20" y="170" font-size="12" fill="#2a6d84">加速度是受力与运动之间的桥梁</text>' +
+        '</svg>';
+    },
+    "multi-process": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="多过程问题按阶段分段，每段加速度不同">' +
+        '<path d="M50 20 V150 H310" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M60 140 L140 60 L220 60 L300 140" fill="none" stroke="#ff9b71" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M140 60 V150 M220 60 V150" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<text x="38" y="30" font-size="12" fill="#6f7d7b">v</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">t</text>' +
+        '<text x="74" y="102" font-size="11" fill="#b45f3a">加速 a₁</text>' +
+        '<text x="154" y="46" font-size="11" fill="#2a6d84">匀速 a=0</text>' +
+        '<text x="238" y="102" font-size="11" fill="#b45f3a">减速 a₂</text>' +
+        '<text x="50" y="174" font-size="12" fill="#2a6d84">上一段末速度 = 下一段初速度，分段列式</text>' +
         '</svg>';
     },
     "curve-motion": function () {
@@ -917,20 +1020,23 @@
         '</svg>';
     },
     "force-analysis": function () {
-      return '<svg viewBox="0 0 340 180" role="img" aria-label="斜面上物体的受力分析">' +
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="斜面上物体的受力分析，重力竖直向下，支持力垂直斜面，摩擦力沿斜面">' +
         '<defs>' +
         '<marker id="arrow-fa-g" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
         '<marker id="arrow-fa-n" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#8ed1e8"/></marker>' +
+        '<marker id="arrow-fa-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#b45f3a"/></marker>' +
         '</defs>' +
-        '<path d="M40 146 L300 146 L40 56 Z" fill="#fff8e3" stroke="#2f3a3a" stroke-width="3"/>' +
-        '<rect x="118" y="82" width="54" height="34" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3" transform="rotate(-28 145 99)"/>' +
-        '<path d="M145 100 V150" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-fa-g)"/>' +
-        '<path d="M145 100 L190 70" stroke="#8ed1e8" stroke-width="3" marker-end="url(#arrow-fa-n)"/>' +
-        '<path d="M136 104 L92 128" stroke="#b45f3a" stroke-width="3" marker-end="url(#arrow-fa-g)"/>' +
-        '<text x="154" y="146" font-size="12" fill="#2f3a3a">G</text>' +
-        '<text x="194" y="66" font-size="12" fill="#2a6d84">N</text>' +
-        '<text x="82" y="140" font-size="12" fill="#b45f3a">f</text>' +
-        '<text x="24" y="174" font-size="12" fill="#2a6d84">先重力，再接触力；每个力都有施力物体</text>' +
+        '<path d="M30 150 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M50 150 L300 60 L300 150 Z" fill="#fff8e3" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="132" y="76" width="56" height="32" rx="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3" transform="rotate(-20 160 92)"/>' +
+        '<path d="M160 92 V148" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-fa-g)"/>' +
+        '<path d="M160 92 L140 37" stroke="#8ed1e8" stroke-width="3" marker-end="url(#arrow-fa-n)"/>' +
+        '<path d="M160 92 L212 73" stroke="#b45f3a" stroke-width="3" marker-end="url(#arrow-fa-f)"/>' +
+        '<text x="166" y="144" font-size="12" fill="#2f3a3a">G</text>' +
+        '<text x="118" y="32" font-size="12" fill="#2a6d84">N</text>' +
+        '<text x="218" y="70" font-size="12" fill="#b45f3a">f</text>' +
+        '<text x="206" y="132" font-size="11" fill="#6f7d7b">斜面</text>' +
+        '<text x="24" y="184" font-size="12" fill="#2a6d84">N 垂直斜面，f 沿斜面，G 竖直向下</text>' +
         '</svg>';
     },
     "dynamic-balance": function () {
@@ -947,18 +1053,19 @@
         '</svg>';
     },
     "friction-critical": function () {
-      return '<svg viewBox="0 0 340 180" role="img" aria-label="物体刚好要滑动时静摩擦力达到最大">' +
+      return '<svg viewBox="0 0 340 190" role="img" aria-label="推力指向物块，静摩擦力反向，刚要滑动时达到最大静摩擦力">' +
         '<defs>' +
         '<marker id="arrow-fc-p" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#ff9b71"/></marker>' +
         '<marker id="arrow-fc-f" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2f3a3a"/></marker>' +
         '</defs>' +
         '<path d="M20 140 H320" stroke="#2f3a3a" stroke-width="3"/>' +
-        '<rect x="100" y="80" width="100" height="60" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
-        '<path d="M200 104 H286" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-fc-p)"/>' +
-        '<path d="M100 122 H36" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fc-f)"/>' +
-        '<text x="228" y="94" font-size="12" fill="#b45f3a">推力</text>' +
-        '<text x="42" y="112" font-size="12" fill="#2f3a3a">静摩擦</text>' +
-        '<text x="24" y="170" font-size="12" fill="#2a6d84">刚要滑动时 f_max = μN</text>' +
+        '<rect x="110" y="80" width="100" height="60" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M300 104 H214" stroke="#ff9b71" stroke-width="4" marker-end="url(#arrow-fc-p)"/>' +
+        '<path d="M160 140 H252" stroke="#2f3a3a" stroke-width="4" marker-end="url(#arrow-fc-f)"/>' +
+        '<text x="232" y="94" font-size="12" fill="#b45f3a">推力 F</text>' +
+        '<text x="170" y="160" font-size="12" fill="#2f3a3a">静摩擦 f</text>' +
+        '<text x="136" y="116" font-size="12" fill="#6f7d7b">物块</text>' +
+        '<text x="24" y="182" font-size="12" fill="#2a6d84">刚要滑动：f<tspan baseline-shift="sub" font-size="9">max</tspan> = μN</text>' +
         '</svg>';
     },
     "experiment-newton": function () {
@@ -1016,7 +1123,8 @@
         '<text x="228" y="62" font-size="12" fill="#b45f3a">F</text>' +
         '<text x="126" y="132" font-size="12" fill="#2a6d84">Fx = Fcosθ</text>' +
         '<text x="228" y="112" font-size="12" fill="#2a6d84">Fy = Fsinθ</text>' +
-        '<text x="70" y="128" font-size="12" fill="#6f7d7b">θ</text>' +
+        '<path d="M88 140 A38 38 0 0 0 85 125" fill="none" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="68" y="130" font-size="12" fill="#6f7d7b">θ</text>' +
         '<text x="24" y="174" font-size="12" fill="#2a6d84">平衡时 x、y 两个方向合力都为 0</text>' +
         '</svg>';
     },
@@ -1033,6 +1141,8 @@
         '<path d="M120 98 H60" stroke="#2f3a3a" stroke-width="3" marker-end="url(#arrow-bb-f)"/>' +
         '<text x="136" y="96" font-size="12" fill="#2f3a3a">滑块</text>' +
         '<text x="90" y="126" font-size="12" fill="#6f7d7b">木板</text>' +
+        '<text x="222" y="78" font-size="11" fill="#b45f3a">拉力 F</text>' +
+        '<text x="44" y="114" font-size="11" fill="#2f3a3a">摩擦力 f</text>' +
         '<text x="24" y="174" font-size="12" fill="#2a6d84">先判断是否相对滑动，再分别列方程</text>' +
         '</svg>';
     },
@@ -3484,7 +3594,7 @@
       formulaHtml = '<section class="block">' +
         '<h2><span class="icon">🧮</span>公式</h2>' +
         '<div class="formula-box">' + renderFormula(card.formula.latex) + '</div>' +
-        '<p class="formula-note">' + esc(card.formula.note) + '</p>' +
+        '<p class="formula-note">' + fmt(card.formula.note) + '</p>' +
         '</section>';
     }
 
@@ -3494,7 +3604,7 @@
         '<h2><span class="icon">🔤</span>符号和单位</h2>' +
         '<div class="symbol-grid">' +
         card.symbols.map(function (row) {
-          return '<div class="symbol"><b>' + esc(row[0]) + '</b><span>' + esc(row[1]) + '</span><em>' + esc(row[2]) + '</em></div>';
+          return '<div class="symbol"><b>' + renderInlineMath(row[0]) + '</b><span>' + fmt(row[1]) + '</span><em>' + renderInlineMath(row[2]) + '</em></div>';
         }).join("") +
         '</div></section>';
     }
@@ -3510,7 +3620,7 @@
         '<p class="quiz-q">' + (qi + 1) + '. ' + fmt(quiz.q) + '</p>' +
         '<div class="quiz-options">' +
         quiz.options.map(function (option) {
-          return '<button class="quiz-option" type="button" data-option="' + esc(option) + '">' + esc(option) + '</button>';
+          return '<button class="quiz-option" type="button" data-option="' + esc(option) + '">' + fmt(option) + '</button>';
         }).join("") +
         '</div>' +
         '<p class="feedback" aria-live="polite"></p>' +
@@ -3533,7 +3643,7 @@
       '<p class="card-kicker">' + esc(card.book.title + " · " + card.chapter.number) + '</p>' +
       '<span class="badge">' + esc(card.badge) + '</span>' +
       '<h1>' + esc(card.title) + '</h1>' +
-      '<p class="card-sub">' + esc(card.subtitle) + '</p>' +
+      '<p class="card-sub">' + fmt(card.subtitle) + '</p>' +
       '</header>' +
       '<section class="scene"><span class="scene-emoji">' + esc(card.sceneEmoji) + '</span><p>' + fmt(card.scene) + '</p></section>' +
       visualHtml +
@@ -3546,7 +3656,7 @@
       conditionsHtml +
       '<section class="block">' +
       '<h2><span class="icon">🎵</span>口诀</h2>' +
-      '<div class="mnemonic">' + esc(card.mnemonic) + '</div>' +
+      '<div class="mnemonic">' + fmt(card.mnemonic) + '</div>' +
       '</section>' +
       '<section class="block quiz">' +
       '<h2><span class="icon">✏️</span>10 秒自测</h2>' +
@@ -3661,12 +3771,12 @@
           });
           if (picked === quiz.answer) {
             feedback.className = "feedback ok";
-            feedback.textContent = "对了！" + quiz.why;
+            feedback.innerHTML = "对了！" + fmt(quiz.why);
             state.quiz[quizKey] = "ok";
           } else {
             button.classList.add("wrong");
             feedback.className = "feedback retry";
-            feedback.textContent = "再看一眼上面的解释，不丢人。" + quiz.why;
+            feedback.innerHTML = "再看一眼上面的解释，不丢人。" + fmt(quiz.why);
             state.quiz[quizKey] = "retry";
           }
           saveState();
