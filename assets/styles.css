@@ -56,6 +56,15 @@ button, input { font: inherit; color: inherit; }
 
 .footer-dot { opacity: 0.5; }
 
+.footer-credit {
+  flex-basis: 100%;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  opacity: 0.8;
+}
+
 /* ---------- 首页 ---------- */
 
 .hero {
