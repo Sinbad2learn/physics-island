@@ -6,7 +6,7 @@ window.PHYSICS_BOOK3_CH10 = {
   color: "coral",
   cards: [
     {
-      id: "b3-electric-work",
+      id: "b3-electric-field-work",
       title: "电场力做功",
       subtitle: "只看起点和终点",
       badge: "公式",

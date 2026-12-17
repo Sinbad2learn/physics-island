@@ -15,13 +15,15 @@
   if (window.PHYSICS_BOOK3) books.push(window.PHYSICS_BOOK3);
   if (window.PHYSICS_BOOK4) books.push(window.PHYSICS_BOOK4);
   if (window.PHYSICS_BOOK5) books.push(window.PHYSICS_BOOK5);
+  if (window.PHYSICS_BOOK6) books.push(window.PHYSICS_BOOK6);
 
   var SHORT_TITLES = {
     bixiu1: "必修一",
     bixiu2: "必修二",
     bixiu3: "必修三",
     xuanxiu1: "选必一",
-    xuanxiu2: "选必二"
+    xuanxiu2: "选必二",
+    xuanxiu3: "选必三"
   };
   books.forEach(function (book) {
     book.shortTitle = book.shortTitle || SHORT_TITLES[book.id] || book.title;
@@ -2081,6 +2083,1171 @@
         '<text x="24" y="170" font-size="12" fill="#2a6d84">传感器采集，控制器判断，执行器动作</text>' +
         '</svg>';
     },
+    "molecule-basic": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="物体由大量分子组成，分子之间有间隙">' +
+        '<rect x="26" y="24" width="288" height="118" rx="18" fill="#fff9ef" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="62" cy="56" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="100" cy="82" r="6" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="136" cy="52" r="8" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="170" cy="86" r="6" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="206" cy="54" r="7" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="244" cy="80" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="282" cy="54" r="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="70" cy="112" r="6" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="110" cy="118" r="8" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="152" cy="116" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="196" cy="120" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="238" cy="114" r="6" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="280" cy="120" r="7" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="26" y="168" font-size="12" fill="#2a6d84">物体由大量分子组成，分子之间还有空隙</text>' +
+        '</svg>';
+    },
+    "molecule-size": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="分子直径约十的负十次方米">' +
+        '<circle cx="64" cy="76" r="30" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="64" y="82" font-size="12" text-anchor="middle" fill="#2f3a3a">水珠</text>' +
+        '<path d="M102 76 H156" stroke="#6f7d7b" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<path d="M156 70 l8 6 l-8 6 z" fill="#6f7d7b"/>' +
+        '<circle cx="216" cy="76" r="16" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="216" y="112" font-size="12" text-anchor="middle" fill="#b45f3a">1 个分子</text>' +
+        '<path d="M176 44 H262" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M176 38 V50 M262 38 V50" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="182" y="34" font-size="12" fill="#2a6d84">约 10⁻¹⁰ m</text>' +
+        '<text x="26" y="166" font-size="12" fill="#2a6d84">多数分子直径约 0.1 nm，光学显微镜看不到</text>' +
+        '</svg>';
+    },
+    "oil-film": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="单分子油膜厚度等于分子直径">' +
+        '<rect x="34" y="34" width="272" height="90" rx="14" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M34 104 H306" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<circle cx="150" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="170" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="190" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="210" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="230" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="250" cy="96" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M148 104 V80 H252 V104" fill="none" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<path d="M286 80 V104" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M280 80 H292 M280 104 H292" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="296" y="96" font-size="13" fill="#2f3a3a">d</text>' +
+        '<text x="178" y="72" font-size="12" fill="#2a6d84">单分子层</text>' +
+        '<text x="34" y="148" font-size="12" fill="#2a6d84">S：油膜面积（方格法）</text>' +
+        '<text x="34" y="170" font-size="12" fill="#b45f3a">d = V / S，油膜厚度就是分子直径</text>' +
+        '</svg>';
+    },
+    "avogadro-bridge": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="阿伏加德罗常数连接宏观量和微观量">' +
+        '<rect x="20" y="56" width="112" height="60" rx="12" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="76" y="80" font-size="12" text-anchor="middle" fill="#2f3a3a">1 mol 水</text>' +
+        '<text x="76" y="100" font-size="12" text-anchor="middle" fill="#6f7d7b">18 g（宏观）</text>' +
+        '<rect x="208" y="56" width="112" height="60" rx="12" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="264" y="80" font-size="12" text-anchor="middle" fill="#2f3a3a">6.02×10²³ 个</text>' +
+        '<text x="264" y="100" font-size="12" text-anchor="middle" fill="#6f7d7b">分子（微观）</text>' +
+        '<path d="M132 74 Q170 40 208 74" fill="none" stroke="#ff9b71" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<text x="160" y="42" font-size="13" fill="#b45f3a">NA</text>' +
+        '<text x="20" y="150" font-size="12" fill="#2a6d84">NA 把摩尔、质量这些宏观量</text>' +
+        '<text x="20" y="170" font-size="12" fill="#2a6d84">和分子个数、分子大小连起来</text>' +
+        '</svg>';
+    },
+    diffusion: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="酱油分子扩散进入蛋清">' +
+        '<rect x="70" y="30" width="200" height="112" rx="16" fill="#fff7ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M70 62 H270" stroke="#e8ddc9" stroke-width="3"/>' +
+        '<circle cx="170" cy="46" r="9" fill="#8a5a00" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="186" y="50" font-size="11" fill="#8a5a00">酱油</text>' +
+        '<circle cx="130" cy="84" r="4" fill="#8a5a00" opacity="0.85"/>' +
+        '<circle cx="170" cy="94" r="4" fill="#8a5a00" opacity="0.75"/>' +
+        '<circle cx="210" cy="82" r="4" fill="#8a5a00" opacity="0.7"/>' +
+        '<circle cx="150" cy="112" r="4" fill="#8a5a00" opacity="0.55"/>' +
+        '<circle cx="196" cy="118" r="4" fill="#8a5a00" opacity="0.5"/>' +
+        '<circle cx="242" cy="104" r="4" fill="#8a5a00" opacity="0.45"/>' +
+        '<circle cx="112" cy="122" r="4" fill="#8a5a00" opacity="0.35"/>' +
+        '<text x="70" y="166" font-size="12" fill="#2a6d84">不是对流，是分子无规则运动的结果</text>' +
+        '</svg>';
+    },
+    brownian: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="悬浮微粒的布朗运动轨迹无规则">' +
+        '<path d="M48 126 L82 72 L112 116 L146 60 L180 104 L212 52 L248 100 L292 62" fill="none" stroke="#ff9b71" stroke-width="3" stroke-linejoin="round"/>' +
+        '<circle cx="48" cy="126" r="5" fill="#2f3a3a"/>' +
+        '<circle cx="292" cy="62" r="9" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="258" y="44" font-size="12" fill="#2a6d84">微粒</text>' +
+        '<path d="M232 118 L258 92" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<path d="M258 100 l-2 -10 l10 2 z" fill="#6f7d7b"/>' +
+        '<path d="M306 96 L282 82" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<path d="M288 92 l-8 -8 l10 -2 z" fill="#6f7d7b"/>' +
+        '<text x="26" y="166" font-size="12" fill="#2a6d84">液体分子从各方向撞击，微粒走得不规则</text>' +
+        '</svg>';
+    },
+    "thermal-motion": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="温度越高分子热运动越剧烈">' +
+        '<path d="M44 58 H170 V120 Q170 140 150 140 H64 Q44 140 44 120 Z" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M50 96 H164" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<circle cx="76" cy="108" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="112" cy="120" r="6" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="146" cy="106" r="6" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M88 100 l12 -10 M126 112 l12 -10 M158 98 l10 -8" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<rect x="228" y="28" width="18" height="104" rx="9" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="237" cy="136" r="13" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="233" y="70" width="8" height="58" fill="#ff9b71"/>' +
+        '<text x="256" y="60" font-size="12" fill="#b45f3a">温度↑</text>' +
+        '<text x="256" y="82" font-size="12" fill="#b45f3a">运动更剧烈</text>' +
+        '<text x="26" y="168" font-size="12" fill="#2a6d84">分子永不停息的无规则运动叫热运动</text>' +
+        '</svg>';
+    },
+    "molecule-force": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="分子间引力和斥力同时存在，r0处平衡">' +
+        '<defs><marker id="mf-in" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2a6d84"/></marker>' +
+        '<marker id="mf-out" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#b45f3a"/></marker></defs>' +
+        '<circle cx="112" cy="86" r="24" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="228" cy="86" r="24" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M144 60 H196" stroke="#2a6d84" stroke-width="3" marker-end="url(#mf-in)"/>' +
+        '<path d="M196 112 H144" stroke="#2a6d84" stroke-width="3" marker-end="url(#mf-in)"/>' +
+        '<text x="152" y="50" font-size="12" fill="#2a6d84">引力</text>' +
+        '<text x="152" y="132" font-size="12" fill="#b45f3a">斥力</text>' +
+        '<path d="M136 152 H204" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M136 146 V158 M204 146 V158" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="160" y="174" font-size="12" fill="#2f3a3a">r0</text>' +
+        '<text x="26" y="30" font-size="12" fill="#2a6d84">r0 处：引力 = 斥力，合力为 0</text>' +
+        '</svg>';
+    },
+    "force-curve": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="分子力随距离变化，r0处为零，近斥远引">' +
+        '<path d="M50 20 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M70 34 C112 46, 138 88, 150 108 C166 130, 182 146, 206 146 C246 146, 276 122, 306 112" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M150 20 V150" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="36" y="28" font-size="12" fill="#6f7d7b">F</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">r</text>' +
+        '<text x="142" y="168" font-size="12" fill="#2f3a3a">r0</text>' +
+        '<text x="70" y="28" font-size="12" fill="#b45f3a">斥力</text>' +
+        '<text x="214" y="166" font-size="12" fill="#2a6d84">引力</text>' +
+        '</svg>';
+    },
+    "potential-curve": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="分子势能在r0处最小">' +
+        '<path d="M50 18 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M62 26 C110 60, 142 100, 150 140 C158 105, 210 94, 306 94" fill="none" stroke="#8fd3b0" stroke-width="4"/>' +
+        '<path d="M150 20 V150" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<text x="26" y="28" font-size="12" fill="#6f7d7b">Ep</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">r</text>' +
+        '<text x="142" y="168" font-size="12" fill="#2f3a3a">r0</text>' +
+        '<text x="160" y="142" font-size="12" fill="#8a5a00">Ep 最小</text>' +
+        '<text x="62" y="46" font-size="12" fill="#2a6d84">越近越大</text>' +
+        '</svg>';
+    },
+    "temperature-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="温度越高分子平均动能越大">' +
+        '<rect x="44" y="26" width="16" height="92" rx="8" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="52" cy="130" r="12" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="48" y="66" width="8" height="64" fill="#ff9b71"/>' +
+        '<path d="M70 84 H104" stroke="#b45f3a" stroke-width="3"/>' +
+        '<path d="M104 78 l8 6 l-8 6 z" fill="#b45f3a"/>' +
+        '<circle cx="146" cy="62" r="7" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="192" cy="98" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="238" cy="58" r="7" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="286" cy="96" r="7" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M158 54 l14 -12 M204 90 l14 -12 M250 50 l14 -12 M298 88 l12 -10" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="118" y="146" font-size="12" fill="#2a6d84">温度↑ ⇒ 分子平均动能↑</text>' +
+        '<text x="44" y="170" font-size="12" fill="#6f7d7b">同一温度下，不同气体分子平均动能相同</text>' +
+        '</svg>';
+    },
+    "speed-distribution": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="分子速率中间多两头少，温度升高峰值右移">' +
+        '<path d="M50 20 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M62 148 C105 148, 115 62, 145 62 C175 62, 190 148, 240 148" fill="none" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<path d="M70 148 C120 148, 150 45, 195 45 C235 45, 245 148, 300 148" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="104" y="54" font-size="12" fill="#2a6d84">0 ℃</text>' +
+        '<text x="196" y="38" font-size="12" fill="#b45f3a">100 ℃</text>' +
+        '<text x="292" y="168" font-size="12" fill="#6f7d7b">速率</text>' +
+        '<text x="50" y="30" font-size="12" fill="#6f7d7b">比例</text>' +
+        '<text x="60" y="176" font-size="12" fill="#2a6d84">中间多、两头少，温度一高峰右跑</text>' +
+        '</svg>';
+    },
+    "gas-pressure": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="大量气体分子撞击器壁产生压强">' +
+        '<rect x="56" y="34" width="226" height="104" rx="10" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M56 34 V138" stroke="#2f3a3a" stroke-width="6"/>' +
+        '<text x="26" y="92" font-size="12" fill="#2a6d84">器壁</text>' +
+        '<circle cx="96" cy="60" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="140" cy="108" r="6" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="184" cy="66" r="6" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="228" cy="112" r="6" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="264" cy="58" r="6" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M96 60 L62 60 M140 108 L62 108 M184 66 L62 66" stroke="#b45f3a" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<path d="M70 60 l8 -4 v8 z M70 108 l8 -4 v8 z M70 66 l8 -4 v8 z" fill="#b45f3a"/>' +
+        '<text x="56" y="166" font-size="12" fill="#2a6d84">大量分子不断撞击器壁，宏观上表现为压强</text>' +
+        '</svg>';
+    },
+    "internal-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="内能是所有分子动能与分子势能的总和">' +
+        '<rect x="40" y="28" width="260" height="104" rx="16" fill="#fff9ef" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="90" cy="62" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="150" cy="94" r="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="212" cy="58" r="8" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="262" cy="98" r="8" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M98 66 l24 22 M158 92 l46 -28 M220 64 l34 28" stroke="#c9b6e4" stroke-width="3" stroke-dasharray="3 4"/>' +
+        '<text x="102" y="112" font-size="11" fill="#b45f3a">动能</text>' +
+        '<text x="180" y="82" font-size="11" fill="#7a5aa0">势能</text>' +
+        '<text x="40" y="158" font-size="12" fill="#2a6d84">U = ΣEk + ΣEp（对物体内所有分子求和）</text>' +
+        '<text x="40" y="176" font-size="12" fill="#6f7d7b">任何物体都有内能</text>' +
+        '</svg>';
+    },
+    "state-params": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="气体的状态参量压强体积温度">' +
+        '<rect x="46" y="38" width="170" height="104" rx="16" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="88" cy="70" r="5" fill="#ff9b71"/><circle cx="126" cy="96" r="5" fill="#8fd3b0"/>' +
+        '<circle cx="166" cy="64" r="5" fill="#ffd166"/><circle cx="102" cy="118" r="5" fill="#c9b6e4"/>' +
+        '<circle cx="154" cy="116" r="5" fill="#8ed1e8"/>' +
+        '<circle cx="258" cy="62" r="22" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M258 62 L270 50" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="252" y="98" font-size="12" fill="#2a6d84">p</text>' +
+        '<text x="74" y="58" font-size="12" fill="#2a6d84">V</text>' +
+        '<text x="74" y="132" font-size="12" fill="#2a6d84">T</text>' +
+        '<path d="M46 28 H216" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M46 22 V34 M216 22 V34" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="118" y="20" font-size="12" fill="#6f7d7b">体积 V</text>' +
+        '<text x="34" y="172" font-size="12" fill="#2a6d84">p、V、T 三个参量描述气体状态</text>' +
+        '</svg>';
+    },
+    "thermal-equilibrium": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="两个系统达到热平衡温度相同">' +
+        '<rect x="28" y="52" width="118" height="76" rx="14" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="87" y="82" font-size="13" text-anchor="middle" fill="#2f3a3a">系统 A</text>' +
+        '<text x="87" y="106" font-size="13" text-anchor="middle" fill="#b45f3a">T</text>' +
+        '<rect x="194" y="52" width="118" height="76" rx="14" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="253" y="82" font-size="13" text-anchor="middle" fill="#2f3a3a">系统 B</text>' +
+        '<text x="253" y="106" font-size="13" text-anchor="middle" fill="#2a6d84">T</text>' +
+        '<path d="M146 90 H194" stroke="#ff9b71" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<text x="157" y="80" font-size="12" fill="#b45f3a">传热</text>' +
+        '<text x="28" y="162" font-size="12" fill="#2a6d84">达到热平衡：两个系统温度相同</text>' +
+        '</svg>';
+    },
+    "thermometer-scale": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="摄氏温度与热力学温度的换算">' +
+        '<rect x="76" y="22" width="18" height="104" rx="9" fill="#fff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="85" cy="138" r="13" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="81" y="72" width="8" height="62" fill="#ff9b71"/>' +
+        '<path d="M100 36 H120 M100 52 H120 M100 68 H120" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="126" y="40" font-size="12" fill="#2a6d84">100 ℃</text>' +
+        '<text x="126" y="72" font-size="12" fill="#2a6d84">0 ℃</text>' +
+        '<text x="126" y="106" font-size="12" fill="#b45f3a">-273.15 ℃</text>' +
+        '<text x="214" y="40" font-size="12" fill="#2a6d84">373 K</text>' +
+        '<text x="214" y="72" font-size="12" fill="#2a6d84">273 K</text>' +
+        '<text x="214" y="106" font-size="12" fill="#b45f3a">0 K</text>' +
+        '<path d="M76 120 H260" stroke="#e8ddc9" stroke-width="3" stroke-dasharray="5 5"/>' +
+        '<text x="26" y="170" font-size="12" fill="#2a6d84">T = t + 273.15 K</text>' +
+        '</svg>';
+    },
+    "boyle-law": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="等温压缩气体，体积减小压强增大">' +
+        '<rect x="40" y="58" width="180" height="64" rx="10" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="210" y="50" width="14" height="80" rx="4" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M268 90 H232" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M240 84 l-10 6 l10 6 z" fill="#ff9b71"/>' +
+        '<text x="252" y="76" font-size="12" fill="#b45f3a">压</text>' +
+        '<circle cx="78" cy="78" r="5" fill="#ff9b71"/><circle cx="112" cy="98" r="5" fill="#8fd3b0"/>' +
+        '<circle cx="146" cy="76" r="5" fill="#ffd166"/><circle cx="178" cy="100" r="5" fill="#c9b6e4"/>' +
+        '<text x="64" y="140" font-size="12" fill="#2a6d84">V 变小</text>' +
+        '<text x="150" y="140" font-size="12" fill="#b45f3a">p 变大</text>' +
+        '<text x="40" y="170" font-size="12" fill="#2a6d84">温度不变：pV = C，p₁V₁ = p₂V₂</text>' +
+        '</svg>';
+    },
+    "isotherm-graph": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="等温变化的p-V图像是双曲线">' +
+        '<path d="M50 20 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M66 40 C130 46, 150 110, 168 146" fill="none" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<path d="M92 32 C180 40, 210 104, 232 146" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="38" y="28" font-size="12" fill="#6f7d7b">p</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">V</text>' +
+        '<text x="146" y="40" font-size="12" fill="#2a6d84">T₁</text>' +
+        '<text x="218" y="40" font-size="12" fill="#b45f3a">T₂</text>' +
+        '<text x="238" y="70" font-size="12" fill="#b45f3a">离原点越远，T 越高</text>' +
+        '<text x="50" y="176" font-size="12" fill="#2a6d84">p-V 是双曲线；p-1/V 是过原点直线</text>' +
+        '</svg>';
+    },
+    "gay-lussac": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="等压变化体积与热力学温度成正比">' +
+        '<path d="M50 20 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M52 148 L286 34" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="38" y="28" font-size="12" fill="#6f7d7b">V</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">T</text>' +
+        '<text x="236" y="56" font-size="12" fill="#b45f3a">V/T = C</text>' +
+        '<ellipse cx="286" cy="34" rx="18" ry="22" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="50" y="176" font-size="12" fill="#2a6d84">压强不变：V 与 T 成正比，V-T 图线过原点</text>' +
+        '</svg>';
+    },
+    "charles": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="等容变化压强与热力学温度成正比">' +
+        '<path d="M50 20 V150 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M52 148 L286 34" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<text x="38" y="28" font-size="12" fill="#6f7d7b">p</text>' +
+        '<text x="300" y="168" font-size="12" fill="#6f7d7b">T</text>' +
+        '<text x="236" y="56" font-size="12" fill="#2a6d84">p/T = C</text>' +
+        '<rect x="266" y="82" width="46" height="52" rx="8" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="289" cy="98" r="10" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M289 98 L296 92" stroke="#b45f3a" stroke-width="2"/>' +
+        '<text x="50" y="176" font-size="12" fill="#2a6d84">体积不变：p 与 T 成正比，p-T 图线过原点</text>' +
+        '</svg>';
+    },
+    "ideal-gas": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="理想气体忽略分子大小和分子间作用力">' +
+        '<rect x="46" y="40" width="248" height="100" rx="16" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="90" cy="70" r="5" fill="#ff9b71"/><circle cx="132" cy="106" r="5" fill="#8fd3b0"/>' +
+        '<circle cx="174" cy="66" r="5" fill="#ffd166"/><circle cx="216" cy="110" r="5" fill="#c9b6e4"/>' +
+        '<circle cx="258" cy="72" r="5" fill="#8ed1e8"/>' +
+        '<text x="46" y="158" font-size="12" fill="#2a6d84">分子大小忽略、分子间作用力忽略，碰撞完全弹性</text>' +
+        '<text x="46" y="176" font-size="12" fill="#6f7d7b">现实中没有完全理想的气体，它是理想化模型</text>' +
+        '</svg>';
+    },
+    "kinetic-gas-laws": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="用分子撞击解释气体实验定律">' +
+        '<rect x="46" y="40" width="186" height="96" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="232" y="34" width="14" height="108" rx="4" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M288 88 H254" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M262 82 l-10 6 l10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="80" cy="66" r="5" fill="#ff9b71"/><circle cx="118" cy="104" r="5" fill="#8fd3b0"/>' +
+        '<circle cx="154" cy="70" r="5" fill="#ffd166"/><circle cx="192" cy="108" r="5" fill="#c9b6e4"/>' +
+        '<path d="M118 104 L238 84 M154 70 L240 66 M192 108 L240 100" stroke="#b45f3a" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<text x="46" y="158" font-size="12" fill="#2a6d84">温度 → 撞得猛不猛；体积 → 撞得密不密</text>' +
+        '<text x="46" y="176" font-size="12" fill="#6f7d7b">两者一起决定压强大小</text>' +
+        '</svg>';
+    },
+    "state-equation": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="理想气体状态方程连接两个状态">' +
+        '<rect x="24" y="46" width="88" height="58" rx="12" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="68" y="70" font-size="12" text-anchor="middle" fill="#2f3a3a">状态 1</text>' +
+        '<text x="68" y="90" font-size="12" text-anchor="middle" fill="#6f7d7b">p₁ V₁ T₁</text>' +
+        '<rect x="228" y="46" width="88" height="58" rx="12" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="272" y="70" font-size="12" text-anchor="middle" fill="#2f3a3a">状态 2</text>' +
+        '<text x="272" y="90" font-size="12" text-anchor="middle" fill="#6f7d7b">p₂ V₂ T₂</text>' +
+        '<path d="M112 76 H228" stroke="#ff9b71" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<path d="M220 70 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="118" y="66" font-size="11" fill="#b45f3a">状态变化</text>' +
+        '<text x="24" y="142" font-size="13" fill="#2a6d84">p₁V₁ / T₁ = p₂V₂ / T₂</text>' +
+        '<text x="24" y="168" font-size="12" fill="#6f7d7b">一定质量理想气体，T 用热力学温度</text>' +
+        '</svg>';
+    },
+    "crystal-noncrystal": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="晶体有规则外形，非晶体没有规则外形">' +
+        '<path d="M64 44 L118 44 L118 98 L64 98 Z" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M150 42 L186 66 L172 104 L136 80 Z" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="74" y="122" font-size="12" fill="#2a6d84">晶体：有规则外形</text>' +
+        '<path d="M232 44 C266 38, 296 58, 300 84 C304 110, 274 122, 248 114 C222 106, 210 78, 218 60 C222 50, 226 46, 232 44 Z" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="218" y="142" font-size="12" fill="#7a5aa0">非晶体：没有规则外形</text>' +
+        '<text x="24" y="170" font-size="12" fill="#6f7d7b">晶体有确定熔点，非晶体没有</text>' +
+        '</svg>';
+    },
+    "single-polycrystal": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="单晶体与多晶体的区别">' +
+        '<path d="M46 44 L136 44 L136 134 L46 134 Z" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="66" cy="64" r="4" fill="#2a6d84"/><circle cx="90" cy="64" r="4" fill="#2a6d84"/>' +
+        '<circle cx="114" cy="64" r="4" fill="#2a6d84"/><circle cx="66" cy="88" r="4" fill="#2a6d84"/>' +
+        '<circle cx="90" cy="88" r="4" fill="#2a6d84"/><circle cx="114" cy="88" r="4" fill="#2a6d84"/>' +
+        '<circle cx="66" cy="112" r="4" fill="#2a6d84"/><circle cx="90" cy="112" r="4" fill="#2a6d84"/>' +
+        '<circle cx="114" cy="112" r="4" fill="#2a6d84"/>' +
+        '<text x="52" y="154" font-size="12" fill="#2a6d84">单晶体：各向异性</text>' +
+        '<path d="M184 44 L228 44 L228 88 L184 88 Z" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M228 44 L266 52 L266 96 L228 88 Z" fill="#ffe3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M184 88 L228 88 L266 96 L222 98 Z" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M236 52 L274 60 L274 104 L236 96 Z" fill="#ffefc9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M196 96 L236 96 L274 104 L234 108 Z" fill="#ffe3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="184" y="134" font-size="12" fill="#8a5a00">多晶体：许多小晶粒</text>' +
+        '<text x="184" y="154" font-size="12" fill="#8a5a00">各向同性，但有熔点</text>' +
+        '</svg>';
+    },
+    "crystal-lattice": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="晶体微粒按规则排列，石墨与金刚石排列不同">' +
+        '<path d="M50 44 H160 M50 74 H160 M50 104 H160 M50 134 H160" stroke="#e8ddc9" stroke-width="2"/>' +
+        '<path d="M50 44 V134 M86 44 V134 M122 44 V134 M160 44 V134" stroke="#e8ddc9" stroke-width="2"/>' +
+        '<circle cx="50" cy="44" r="4" fill="#2a6d84"/><circle cx="86" cy="44" r="4" fill="#2a6d84"/>' +
+        '<circle cx="122" cy="44" r="4" fill="#2a6d84"/><circle cx="160" cy="44" r="4" fill="#2a6d84"/>' +
+        '<circle cx="50" cy="74" r="4" fill="#2a6d84"/><circle cx="86" cy="74" r="4" fill="#2a6d84"/>' +
+        '<circle cx="122" cy="74" r="4" fill="#2a6d84"/><circle cx="160" cy="74" r="4" fill="#2a6d84"/>' +
+        '<circle cx="50" cy="104" r="4" fill="#2a6d84"/><circle cx="86" cy="104" r="4" fill="#2a6d84"/>' +
+        '<circle cx="122" cy="104" r="4" fill="#2a6d84"/><circle cx="160" cy="104" r="4" fill="#2a6d84"/>' +
+        '<circle cx="50" cy="134" r="4" fill="#2a6d84"/><circle cx="86" cy="134" r="4" fill="#2a6d84"/>' +
+        '<circle cx="122" cy="134" r="4" fill="#2a6d84"/><circle cx="160" cy="134" r="4" fill="#2a6d84"/>' +
+        '<text x="52" y="158" font-size="12" fill="#2a6d84">微粒按规则排列，具有空间周期性</text>' +
+        '<text x="200" y="60" font-size="12" fill="#8a5a00">石墨：层状，松软</text>' +
+        '<text x="200" y="86" font-size="12" fill="#8a5a00">金刚石：网状，很硬</text>' +
+        '<text x="200" y="112" font-size="12" fill="#6f7d7b">同种碳原子</text>' +
+        '<text x="200" y="132" font-size="12" fill="#6f7d7b">排列不同，性质不同</text>' +
+        '</svg>';
+    },
+    "surface-tension": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="液面像绷紧的膜，表面张力使液面收缩">' +
+        '<path d="M40 100 H300" stroke="#8ed1e8" stroke-width="6"/>' +
+        '<path d="M40 100 H300" stroke="#2f3a3a" stroke-width="2" stroke-dasharray="6 6"/>' +
+        '<path d="M96 84 l-6 -14 M128 82 l-4 -15 M160 82 l0 -16 M192 82 l4 -15 M224 84 l6 -14" stroke="#ff9b71" stroke-width="2"/>' +
+        '<ellipse cx="160" cy="78" rx="16" ry="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="124" y="62" font-size="12" fill="#2a6d84">水黾</text>' +
+        '<path d="M40 120 H300" stroke="#e8ddc9" stroke-width="2"/>' +
+        '<text x="40" y="142" font-size="12" fill="#2a6d84">表面层分子稀疏 → 分子力表现为引力</text>' +
+        '<text x="40" y="164" font-size="12" fill="#b45f3a">表面张力沿液面，使液面绷紧、想收缩</text>' +
+        '</svg>';
+    },
+    "wetting": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="水在玻璃上浸润，在蜡面上不浸润">' +
+        '<path d="M40 120 H160" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M70 120 Q100 78 130 120 Z" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="52" y="144" font-size="12" fill="#2a6d84">玻璃：浸润，摊开</text>' +
+        '<path d="M188 120 H308" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<ellipse cx="248" cy="106" rx="24" ry="18" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="196" y="144" font-size="12" fill="#7a5aa0">蜡面：不浸润，成珠</text>' +
+        '<text x="40" y="170" font-size="12" fill="#6f7d7b">水银不浸润玻璃，但浸润铅</text>' +
+        '</svg>';
+    },
+    "capillarity": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="毛细现象，细管中浸润液体上升，不浸润液体下降">' +
+        '<rect x="46" y="76" width="248" height="66" rx="10" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M46 96 H294" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M96 40 V134 M118 40 V134" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M98 100 V62 Q107 50 116 62 V100 Z" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="80" y="30" font-size="11" fill="#2a6d84">水：上升</text>' +
+        '<path d="M210 40 V134 M232 40 V134" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M212 96 V118 Q221 128 230 118 V96 Z" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="196" y="30" font-size="11" fill="#7a5aa0">水银：下降</text>' +
+        '<text x="46" y="166" font-size="12" fill="#2a6d84">管越细，毛细现象越明显</text>' +
+        '</svg>';
+    },
+    "liquid-crystal": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="液晶显示利用电场改变分子排列来改变透光">' +
+        '<path d="M70 30 H270" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M70 140 H270" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M170 20 V42" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M170 138 V158" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="178" y="30" font-size="11" fill="#b45f3a">光</text>' +
+        '<path d="M96 62 l24 10 M136 58 l24 10 M176 62 l24 10 M216 58 l24 10" stroke="#8fd3b0" stroke-width="4"/>' +
+        '<path d="M96 104 l24 -10 M136 108 l24 -10 M176 104 l24 -10 M216 108 l24 -10" stroke="#8fd3b0" stroke-width="4" stroke-dasharray="4 3"/>' +
+        '<text x="70" y="126" font-size="11" fill="#2a6d84">加电场：分子竖起，透光改变</text>' +
+        '<text x="70" y="174" font-size="12" fill="#6f7d7b">液晶既有流动性，又有一定规则排列</text>' +
+        '</svg>';
+    },
+    "joule-paddle": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="焦耳实验，重物下落带动叶片搅拌水，水温升高">' +
+        '<rect x="48" y="62" width="130" height="86" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="5"/>' +
+        '<path d="M113 62 V126" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M92 92 H134 M92 110 H134" stroke="#6f7d7b" stroke-width="4"/>' +
+        '<circle cx="216" cy="36" r="14" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M216 22 V12 H160" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M216 50 V66" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="204" y="66" width="24" height="30" rx="4" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M216 104 V122" stroke="#ff9b71" stroke-width="2"/>' +
+        '<path d="M210 114 l6 10 l6 -10 z" fill="#ff9b71"/>' +
+        '<rect x="58" y="76" width="8" height="56" rx="4" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="62" cy="136" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="256" y="84" font-size="11" fill="#6f7d7b">重物下落</text>' +
+        '<text x="256" y="104" font-size="11" fill="#6f7d7b">搅拌水</text>' +
+        '<text x="256" y="124" font-size="11" fill="#b45f3a">水温升高</text>' +
+        '<text x="30" y="172" font-size="12" fill="#2a6d84">绝热过程：不与外界交换热量</text>' +
+        '</svg>';
+    },
+    "work-internal": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="绝热压缩气体，外界做功，内能增加温度升高">' +
+        '<rect x="86" y="38" width="130" height="102" rx="10" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="6"/>' +
+        '<rect x="92" y="52" width="118" height="16" rx="4" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M151 16 V48" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M145 38 l6 10 l6 -10 z" fill="#ff9b71"/>' +
+        '<path d="M100 90 q12 -10 24 0 q12 10 24 0 q12 -10 24 0 q12 10 24 0" fill="none" stroke="#8fd3b0" stroke-width="3"/>' +
+        '<path d="M120 124 q10 -14 20 0 q10 14 20 0 q10 -14 20 0" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="240" y="60" font-size="12" fill="#b45f3a">迅速下压</text>' +
+        '<text x="240" y="82" font-size="12" fill="#2a6d84">W &gt; 0</text>' +
+        '<text x="240" y="104" font-size="12" fill="#2a6d84">ΔU &gt; 0</text>' +
+        '<text x="30" y="168" font-size="12" fill="#2a6d84">绝热压缩：外界做功，内能增加、温度升高</text>' +
+        '</svg>';
+    },
+    "heat-internal": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="单纯传热使内能改变，吸热内能增加">' +
+        '<path d="M110 56 H220 V116 Q220 132 204 132 H126 Q110 132 110 116 Z" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M116 92 H214" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M146 150 q-8 -12 0 -22 q8 10 0 22 M170 154 q-8 -14 0 -26 q8 12 0 26 M194 150 q-8 -12 0 -22 q8 10 0 22" fill="#ff9b71"/>' +
+        '<path d="M64 94 H104" stroke="#b45f3a" stroke-width="3"/>' +
+        '<path d="M96 88 l10 6 l-10 6 z" fill="#b45f3a"/>' +
+        '<text x="40" y="82" font-size="12" fill="#b45f3a">Q &gt; 0</text>' +
+        '<text x="226" y="96" font-size="12" fill="#2a6d84">ΔU &gt; 0</text>' +
+        '<text x="30" y="174" font-size="12" fill="#2a6d84">单纯传热：ΔU = Q，吸热内能增加</text>' +
+        '</svg>';
+    },
+    "first-law": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="热力学第一定律，内能变化等于吸热加外界做功">' +
+        '<rect x="108" y="46" width="124" height="84" rx="14" fill="#fff9ef" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="82" font-size="14" text-anchor="middle" fill="#2f3a3a">系统</text>' +
+        '<text x="170" y="106" font-size="13" text-anchor="middle" fill="#2a6d84">ΔU</text>' +
+        '<path d="M52 88 H100" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M92 82 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="40" y="74" font-size="12" fill="#b45f3a">Q</text>' +
+        '<path d="M288 88 H240" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<path d="M248 82 l-10 6 l10 6 z" fill="#2a6d84"/>' +
+        '<text x="284" y="74" font-size="12" fill="#2a6d84">W</text>' +
+        '<text x="30" y="162" font-size="13" fill="#2a6d84">ΔU = Q + W</text>' +
+        '<text x="30" y="176" font-size="11" fill="#6f7d7b">吸热为正，外界做功为正</text>' +
+        '</svg>';
+    },
+    "sign-rules": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="热力学第一定律的正负号规则">' +
+        '<rect x="24" y="24" width="138" height="52" rx="12" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="93" y="48" font-size="12" text-anchor="middle" fill="#b45f3a">吸热</text>' +
+        '<text x="93" y="66" font-size="12" text-anchor="middle" fill="#2f3a3a">Q &gt; 0</text>' +
+        '<rect x="178" y="24" width="138" height="52" rx="12" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="247" y="48" font-size="12" text-anchor="middle" fill="#2a6d84">放热</text>' +
+        '<text x="247" y="66" font-size="12" text-anchor="middle" fill="#2f3a3a">Q &lt; 0</text>' +
+        '<rect x="24" y="94" width="138" height="52" rx="12" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="93" y="118" font-size="12" text-anchor="middle" fill="#2a6d84">外界对系统做功</text>' +
+        '<text x="93" y="136" font-size="12" text-anchor="middle" fill="#2f3a3a">W &gt; 0</text>' +
+        '<rect x="178" y="94" width="138" height="52" rx="12" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="247" y="118" font-size="12" text-anchor="middle" fill="#7a5aa0">系统对外做功</text>' +
+        '<text x="247" y="136" font-size="12" text-anchor="middle" fill="#2f3a3a">W &lt; 0</text>' +
+        '<text x="24" y="172" font-size="12" fill="#6f7d7b">ΔU 为正表示内能增加，为负表示减少</text>' +
+        '</svg>';
+    },
+    "energy-forms": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="不同形式的能量可以相互转化，总量守恒">' +
+        '<circle cx="170" cy="88" r="30" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="93" font-size="12" text-anchor="middle" fill="#2f3a3a">能量</text>' +
+        '<circle cx="66" cy="42" r="22" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="66" y="46" font-size="10" text-anchor="middle" fill="#2a6d84">机械能</text>' +
+        '<circle cx="274" cy="42" r="22" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="274" y="46" font-size="10" text-anchor="middle" fill="#7a5aa0">电能</text>' +
+        '<circle cx="66" cy="136" r="22" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="66" y="140" font-size="10" text-anchor="middle" fill="#2a6d84">内能</text>' +
+        '<circle cx="274" cy="136" r="22" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="274" y="140" font-size="10" text-anchor="middle" fill="#b45f3a">化学能</text>' +
+        '<path d="M88 54 L144 76 M252 54 L196 76 M88 124 L144 100 M252 124 L196 100" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">能量转化或转移时，总量保持不变</text>' +
+        '</svg>';
+    },
+    "perpetual-motion": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="第一类永动机不可能制成">' +
+        '<circle cx="140" cy="88" r="46" fill="none" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M140 42 V134 M94 88 H186 M108 56 L172 120 M172 56 L108 120" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<circle cx="140" cy="88" r="10" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M198 88 H232" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M224 82 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="198" y="76" font-size="11" fill="#b45f3a">输出功</text>' +
+        '<circle cx="274" cy="58" r="24" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M258 42 L290 74 M290 42 L258 74" stroke="#ff9b71" stroke-width="4"/>' +
+        '<text x="232" y="112" font-size="11" fill="#b45f3a">没有能量输入</text>' +
+        '<text x="24" y="162" font-size="12" fill="#2a6d84">第一类永动机违背能量守恒，不可能制成</text>' +
+        '</svg>';
+    },
+    "energy-history": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="能量守恒定律的发现历程">' +
+        '<path d="M30 98 H310" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="62" cy="98" r="7" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="44" y="78" font-size="11" fill="#b45f3a">1798</text>' +
+        '<text x="32" y="124" font-size="10" fill="#2f3a3a">伦福德</text>' +
+        '<circle cx="138" cy="98" r="7" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="120" y="78" font-size="11" fill="#2a6d84">1841</text>' +
+        '<text x="120" y="124" font-size="10" fill="#2f3a3a">迈尔</text>' +
+        '<circle cx="214" cy="98" r="7" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="196" y="78" font-size="11" fill="#2a6d84">1843</text>' +
+        '<text x="188" y="124" font-size="10" fill="#2f3a3a">焦耳</text>' +
+        '<circle cx="286" cy="98" r="7" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="268" y="78" font-size="11" fill="#7a5aa0">1847</text>' +
+        '<text x="252" y="124" font-size="10" fill="#2f3a3a">亥姆霍兹</text>' +
+        '<text x="30" y="156" font-size="11" fill="#6f7d7b">热是运动 → 能量守恒思想 → 精确测量 → 理论总结</text>' +
+        '</svg>';
+    },
+    "clausius": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="热量不能自发从低温物体传到高温物体">' +
+        '<rect x="36" y="44" width="96" height="62" rx="12" fill="#ffe3d6" stroke="#b45f3a" stroke-width="3"/>' +
+        '<text x="84" y="72" font-size="12" text-anchor="middle" fill="#b45f3a">高温物体</text>' +
+        '<text x="84" y="92" font-size="11" text-anchor="middle" fill="#6f7d7b">T 高</text>' +
+        '<rect x="208" y="44" width="96" height="62" rx="12" fill="#e3f5fb" stroke="#2a6d84" stroke-width="3"/>' +
+        '<text x="256" y="72" font-size="12" text-anchor="middle" fill="#2a6d84">低温物体</text>' +
+        '<text x="256" y="92" font-size="11" text-anchor="middle" fill="#6f7d7b">T 低</text>' +
+        '<path d="M136 66 H204" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M196 60 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="142" y="56" font-size="11" fill="#b45f3a">自发</text>' +
+        '<path d="M204 108 H136" stroke="#b45f3a" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<path d="M144 102 l-10 6 l10 6 z" fill="#b45f3a"/>' +
+        '<path d="M160 100 L182 116 M182 100 L160 116" stroke="#c0392b" stroke-width="3"/>' +
+        '<text x="208" y="132" font-size="11" fill="#6f7d7b">冰箱要做功才行</text>' +
+        '<text x="30" y="168" font-size="12" fill="#2a6d84">热量不能自发地从低温物体传到高温物体</text>' +
+        '</svg>';
+    },
+    "heat-engine": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="热机从高温热库吸热，一部分做功，一部分放给低温热库">' +
+        '<rect x="108" y="14" width="124" height="34" rx="10" fill="#ffe3d6" stroke="#b45f3a" stroke-width="3"/>' +
+        '<text x="170" y="36" font-size="12" text-anchor="middle" fill="#b45f3a">高温热库 Q</text>' +
+        '<rect x="130" y="70" width="80" height="40" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="95" font-size="12" text-anchor="middle" fill="#2f3a3a">热机</text>' +
+        '<path d="M170 48 V66" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M164 58 l6 10 l6 -10 z" fill="#ff9b71"/>' +
+        '<path d="M210 90 H258" stroke="#8fd3b0" stroke-width="3"/>' +
+        '<path d="M250 84 l10 6 l-10 6 z" fill="#2a6d84"/>' +
+        '<text x="246" y="80" font-size="11" fill="#2a6d84">W</text>' +
+        '<path d="M170 110 V130" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M164 122 l6 10 l6 -10 z" fill="#ff9b71"/>' +
+        '<rect x="108" y="132" width="124" height="30" rx="10" fill="#e3f5fb" stroke="#2a6d84" stroke-width="3"/>' +
+        '<text x="170" y="152" font-size="11" text-anchor="middle" fill="#2a6d84">低温热库 Q′</text>' +
+        '<text x="30" y="176" font-size="12" fill="#2a6d84">W &lt; Q：吸来的热不可能全部变成功</text>' +
+        '</svg>';
+    },
+    "energy-dissipation": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="能量耗散，能量变成环境中的内能，品质下降">' +
+        '<path d="M30 126 H310" stroke="#e8ddc9" stroke-width="4"/>' +
+        '<rect x="54" y="92" width="76" height="26" rx="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="74" cy="122" r="9" fill="#2f3a3a"/><circle cx="112" cy="122" r="9" fill="#2f3a3a"/>' +
+        '<text x="56" y="84" font-size="11" fill="#2a6d84">汽车</text>' +
+        '<path d="M140 96 q12 -14 24 0 q12 14 24 0 q12 -14 24 0 q12 14 24 0" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="236" y="92" font-size="11" fill="#b45f3a">热散到空气</text>' +
+        '<path d="M154 60 H236" stroke="#ff9b71" stroke-width="3" stroke-dasharray="5 4"/>' +
+        '<path d="M228 54 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="144" y="48" font-size="11" fill="#b45f3a">单向，回不去</text>' +
+        '<text x="30" y="158" font-size="12" fill="#2a6d84">能量还在，但品质下降，很难再用来做功</text>' +
+        '</svg>';
+    },
+    "entropy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="孤立系统自发从有序走向无序，熵增加">' +
+        '<rect x="30" y="46" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="60" y="46" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="90" y="46" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="30" y="76" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="60" y="76" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="90" y="76" width="26" height="26" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="42" y="124" font-size="11" fill="#2a6d84">有序</text>' +
+        '<path d="M134 76 H188" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M180 70 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="144" y="64" font-size="11" fill="#b45f3a">自发</text>' +
+        '<rect x="210" y="36" width="24" height="24" rx="4" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2" transform="rotate(14 222 48)"/>' +
+        '<rect x="252" y="58" width="24" height="24" rx="4" fill="#ffd166" stroke="#2f3a3a" stroke-width="2" transform="rotate(-18 264 70)"/>' +
+        '<rect x="292" y="42" width="24" height="24" rx="4" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2" transform="rotate(24 304 54)"/>' +
+        '<rect x="220" y="92" width="24" height="24" rx="4" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2" transform="rotate(-24 232 104)"/>' +
+        '<rect x="264" y="108" width="24" height="24" rx="4" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2" transform="rotate(12 276 120)"/>' +
+        '<rect x="300" y="88" width="24" height="24" rx="4" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2" transform="rotate(-10 312 100)"/>' +
+        '<text x="238" y="150" font-size="11" fill="#7a5aa0">无序，熵更大</text>' +
+        '<text x="30" y="172" font-size="12" fill="#2a6d84">孤立系统自发过程：ΔS ≥ 0</text>' +
+        '</svg>';
+    },
+    "gas-processes": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="理想气体四个特殊过程的功与热">' +
+        '<rect x="20" y="20" width="144" height="60" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="92" y="42" font-size="12" text-anchor="middle" fill="#2a6d84">等温</text>' +
+        '<text x="92" y="62" font-size="11" text-anchor="middle" fill="#2f3a3a">T 不变，ΔU = 0</text>' +
+        '<rect x="176" y="20" width="144" height="60" rx="12" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="248" y="42" font-size="12" text-anchor="middle" fill="#2a6d84">等容</text>' +
+        '<text x="248" y="62" font-size="11" text-anchor="middle" fill="#2f3a3a">V 不变，W = 0</text>' +
+        '<rect x="20" y="92" width="144" height="60" rx="12" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="92" y="114" font-size="12" text-anchor="middle" fill="#b45f3a">等压</text>' +
+        '<text x="92" y="134" font-size="11" text-anchor="middle" fill="#2f3a3a">W = -pΔV</text>' +
+        '<rect x="176" y="92" width="144" height="60" rx="12" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="248" y="114" font-size="12" text-anchor="middle" fill="#7a5aa0">绝热</text>' +
+        '<text x="248" y="134" font-size="11" text-anchor="middle" fill="#2f3a3a">Q = 0，ΔU = W</text>' +
+        '<text x="20" y="174" font-size="12" fill="#6f7d7b">W 为外界对气体做的功，对外做功时 W 为负</text>' +
+        '</svg>';
+    },
+    "blackbody-cavity": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="带小孔的空腔近似黑体，黑体辐射强度随波长变化">' +
+        '<rect x="24" y="40" width="150" height="96" rx="14" fill="#3a3a3a" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<circle cx="150" cy="88" r="10" fill="#0f0f0f" stroke="#ffd166" stroke-width="2"/>' +
+        '<path d="M70 88 H138" stroke="#ffd166" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<path d="M130 82 l10 6 l-10 6 z" fill="#ffd166"/>' +
+        '<text x="52" y="66" font-size="11" fill="#fff9ef">空腔</text>' +
+        '<text x="130" y="122" font-size="11" fill="#ffd166">小孔</text>' +
+        '<path d="M198 120 V58 H320" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M206 112 C232 104, 236 66, 258 60 C280 56, 292 92, 314 108" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M206 118 C238 112, 246 84, 268 78 C290 74, 300 100, 314 112" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="204" y="46" font-size="10" fill="#6f7d7b">辐射强度</text>' +
+        '<text x="300" y="136" font-size="10" fill="#6f7d7b">λ</text>' +
+        '<text x="24" y="164" font-size="12" fill="#2a6d84">温度升高：强度增大，峰值向短波移动</text>' +
+        '</svg>';
+    },
+    "energy-quantum": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="微观能量是一份一份的，宏观能量可以连续变化">' +
+        '<path d="M34 136 H130 V112 H166 V88 H202 V64 H238" fill="none" stroke="#ff9b71" stroke-width="4" stroke-linejoin="round"/>' +
+        '<text x="62" y="156" font-size="11" fill="#b45f3a">微观：ε、2ε、3ε…</text>' +
+        '<path d="M246 136 C270 120, 282 78, 314 40" fill="none" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<text x="246" y="156" font-size="11" fill="#2a6d84">宏观：连续</text>' +
+        '<text x="34" y="38" font-size="13" fill="#2f3a3a">ε = hν</text>' +
+        '<text x="34" y="56" font-size="11" fill="#6f7d7b">h = 6.626×10⁻³⁴ J·s</text>' +
+        '<text x="34" y="172" font-size="11" fill="#6f7d7b">普朗克：微观振子能量只能取分立值</text>' +
+        '</svg>';
+    },
+    "photoelectric-effect": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="紫外线照射锌板，电子逸出，验电器指针变化">' +
+        '<rect x="46" y="70" width="88" height="62" rx="10" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="90" y="106" font-size="12" text-anchor="middle" fill="#2f3a3a">锌板</text>' +
+        '<path d="M134 100 H176" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<rect x="176" y="64" width="52" height="72" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M202 128 V84" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M202 84 L218 100" stroke="#ff9b71" stroke-width="3"/>' +
+        '<text x="184" y="154" font-size="10" fill="#6f7d7b">验电器</text>' +
+        '<path d="M52 28 L76 62 M78 24 L94 60 M104 22 L110 58" stroke="#b45f3a" stroke-width="3"/>' +
+        '<text x="40" y="18" font-size="11" fill="#b45f3a">紫外线</text>' +
+        '<circle cx="120" cy="52" r="4" fill="#2a6d84"/><circle cx="142" cy="38" r="4" fill="#2a6d84"/>' +
+        '<path d="M116 48 L104 38 M138 34 L126 24" stroke="#2a6d84" stroke-width="2"/>' +
+        '<text x="120" y="30" font-size="10" fill="#2a6d84">电子</text>' +
+        '<text x="246" y="84" font-size="11" fill="#6f7d7b">光一照</text>' +
+        '<text x="246" y="104" font-size="11" fill="#6f7d7b">电子飞出</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">频率低于截止频率时，光再强也不出电子</text>' +
+        '</svg>';
+    },
+    "stopping-voltage": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="加反向电压使光电流为零，遏止电压与最大初动能的关系">' +
+        '<rect x="28" y="46" width="140" height="70" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M52 56 V106" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M144 56 V106" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="44" y="126" font-size="11" fill="#2a6d84">K</text>' +
+        '<text x="142" y="126" font-size="11" fill="#2a6d84">A</text>' +
+        '<path d="M52 96 L92 82" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<circle cx="92" cy="82" r="3" fill="#2a6d84"/>' +
+        '<path d="M92 132 H144" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M104 124 V140 M132 124 V140" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="70" y="152" font-size="11" fill="#b45f3a">反向电压</text>' +
+        '<path d="M192 120 V48 H318" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M200 60 C230 60, 248 96, 266 112 C286 126, 300 120, 314 118" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M266 112 V120" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<text x="260" y="136" font-size="11" fill="#2a6d84">Uc</text>' +
+        '<text x="188" y="40" font-size="10" fill="#6f7d7b">I</text>' +
+        '<text x="304" y="136" font-size="10" fill="#6f7d7b">U</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">eUc = ½mvc² = 最大初动能</text>' +
+        '</svg>';
+    },
+    "classical-difficulty": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="经典波动说与光电效应实验的矛盾">' +
+        '<path d="M24 80 q14 -26 28 0 q14 26 28 0 q14 -26 28 0" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="32" y="46" font-size="11" fill="#2a6d84">经典：连续波</text>' +
+        '<circle cx="120" cy="110" r="18" fill="#fff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M120 98 V110 L130 116" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="86" y="146" font-size="11" fill="#6f7d7b">要慢慢积累能量</text>' +
+        '<path d="M148 88 L186 88" stroke="#c0392b" stroke-width="4"/>' +
+        '<path d="M154 76 L180 100 M180 76 L154 100" stroke="#c0392b" stroke-width="4"/>' +
+        '<path d="M198 80 H236" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M228 74 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="270" cy="80" r="7" fill="#2a6d84"/>' +
+        '<path d="M262 70 L250 58 M278 70 L290 58" stroke="#2a6d84" stroke-width="2"/>' +
+        '<text x="230" y="104" font-size="11" fill="#b45f3a">实验：立刻飞出</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">经典理论解释不了截止频率、遏止电压和瞬时性</text>' +
+        '</svg>';
+    },
+    "photoelectric-equation": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="光子能量等于逸出功加最大初动能">' +
+        '<rect x="40" y="44" width="260" height="34" rx="8" fill="#ffd166" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="170" y="66" font-size="12" text-anchor="middle" fill="#2f3a3a">光子能量 hν</text>' +
+        '<rect x="40" y="96" width="120" height="34" rx="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="100" y="118" font-size="11" text-anchor="middle" fill="#2f3a3a">逸出功 W0</text>' +
+        '<rect x="164" y="96" width="136" height="34" rx="8" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="232" y="118" font-size="11" text-anchor="middle" fill="#2f3a3a">最大初动能 Ek</text>' +
+        '<text x="40" y="160" font-size="13" fill="#2a6d84">hν = W0 + Ek</text>' +
+        '<text x="40" y="176" font-size="11" fill="#6f7d7b">只有 hν &gt; W0 才有光电子</text>' +
+        '</svg>';
+    },
+    compton: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="康普顿效应，光子与电子碰撞后波长变长">' +
+        '<path d="M24 70 H118" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M110 64 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="40" y="58" font-size="11" fill="#b45f3a">入射光子 λ0</text>' +
+        '<circle cx="140" cy="70" r="10" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="126" y="94" font-size="10" fill="#2a6d84">电子</text>' +
+        '<path d="M150 78 L242 120" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M234 112 l12 10 l-2 -14 z" fill="#ff9b71"/>' +
+        '<text x="196" y="140" font-size="11" fill="#b45f3a">散射光子 λ &gt; λ0</text>' +
+        '<path d="M150 82 L196 112" stroke="#8fd3b0" stroke-width="3" stroke-dasharray="5 4"/>' +
+        '<text x="240" y="70" font-size="11" fill="#2a6d84">p = h/λ</text>' +
+        '<text x="24" y="172" font-size="12" fill="#2a6d84">光子把部分动量给电子，自己波长变长</text>' +
+        '</svg>';
+    },
+    "wave-particle": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="光既有波动性又有粒子性">' +
+        '<rect x="30" y="30" width="126" height="92" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M54 40 V112 M90 40 V112" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M54 76 q18 -22 36 0 q18 22 36 0" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M96 116 V52 M110 116 V60 M124 116 V72" stroke="#ff9b71" stroke-width="2"/>' +
+        '<text x="50" y="142" font-size="11" fill="#2a6d84">干涉衍射 → 波动性</text>' +
+        '<rect x="184" y="30" width="126" height="92" rx="12" fill="#fffef7" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M206 76 H250" stroke="#ff9b71" stroke-width="3"/>' +
+        '<circle cx="266" cy="76" r="8" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M274 70 L288 58 M274 82 L288 94" stroke="#2a6d84" stroke-width="2"/>' +
+        '<text x="204" y="108" font-size="11" fill="#b45f3a">光子打出电子 → 粒子性</text>' +
+        '<text x="30" y="172" font-size="12" fill="#2a6d84">光具有波粒二象性</text>' +
+        '</svg>';
+    },
+    "electron-discovery": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="阴极射线在电场中偏转，汤姆孙发现电子">' +
+        '<rect x="28" y="48" width="250" height="70" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M50 58 V108" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<path d="M86 58 V108" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="42" y="126" font-size="11" fill="#2a6d84">阴极 K</text>' +
+        '<text x="80" y="126" font-size="11" fill="#2a6d84">阳极 A</text>' +
+        '<path d="M90 86 H170" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M170 86 Q210 70 250 84" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M180 54 V114 M220 54 V114" stroke="#6f7d7b" stroke-width="2"/>' +
+        '<text x="192" y="48" font-size="10" fill="#6f7d7b">偏转板</text>' +
+        '<path d="M250 84 L286 84" stroke="#ff9b71" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<circle cx="292" cy="84" r="6" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="278" y="108" font-size="10" fill="#6f7d7b">荧光屏</text>' +
+        '<text x="28" y="164" font-size="12" fill="#2a6d84">汤姆孙：阴极射线是带负电的电子流</text>' +
+        '</svg>';
+    },
+    "alpha-scattering": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="α粒子散射，大多数穿过金箔，少数大角度偏转">' +
+        '<rect x="150" y="24" width="8" height="132" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="136" y="18" font-size="11" fill="#8a5a00">金箔</text>' +
+        '<path d="M28 90 H148" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M140 84 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<path d="M166 90 H312" stroke="#8fd3b0" stroke-width="3"/>' +
+        '<path d="M166 90 Q210 52 246 34" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M166 90 Q214 120 244 146" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M166 90 Q140 60 112 50" fill="none" stroke="#c0392b" stroke-width="3"/>' +
+        '<circle cx="154" cy="90" r="4" fill="#2f3a3a"/>' +
+        '<text x="260" y="28" font-size="10" fill="#2a6d84">少数偏转</text>' +
+        '<text x="252" y="160" font-size="10" fill="#2a6d84">极少数弹回</text>' +
+        '<text x="240" y="104" font-size="10" fill="#2a6d84">大多数直行</text>' +
+        '<text x="28" y="174" font-size="12" fill="#2a6d84">大角度偏转说明原子中心有很小的正电核</text>' +
+        '</svg>';
+    },
+    "nuclear-model": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="原子核很小，电子在核外运动，原子内部很空旷">' +
+        '<circle cx="110" cy="84" r="58" fill="none" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<circle cx="110" cy="84" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="168" cy="84" r="5" fill="#2a6d84"/>' +
+        '<circle cx="80" cy="40" r="5" fill="#2a6d84"/>' +
+        '<circle cx="64" cy="120" r="5" fill="#2a6d84"/>' +
+        '<text x="96" y="108" font-size="10" fill="#b45f3a">原子核</text>' +
+        '<text x="176" y="88" font-size="10" fill="#2a6d84">电子</text>' +
+        '<text x="204" y="60" font-size="12" fill="#2a6d84">核半径 ~10⁻¹⁵ m</text>' +
+        '<text x="204" y="82" font-size="12" fill="#2a6d84">原子半径 ~10⁻¹⁰ m</text>' +
+        '<text x="204" y="104" font-size="12" fill="#b45f3a">相差十万倍</text>' +
+        '<text x="204" y="126" font-size="11" fill="#6f7d7b">原子内部很空旷</text>' +
+        '<text x="24" y="174" font-size="12" fill="#2a6d84">核带 +Ze，核外有 Z 个电子</text>' +
+        '</svg>';
+    },
+    spectrum: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="棱镜把光展开成光谱，连续谱和线状谱">' +
+        '<path d="M128 36 L176 118 L80 118 Z" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M40 76 H122" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M176 84 L300 52" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M176 88 L300 74" stroke="#ffd166" stroke-width="4"/>' +
+        '<path d="M176 92 L300 96" stroke="#8fd3b0" stroke-width="4"/>' +
+        '<path d="M176 96 L300 118" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<path d="M176 100 L300 138" stroke="#c9b6e4" stroke-width="4"/>' +
+        '<text x="30" y="66" font-size="11" fill="#6f7d7b">白光</text>' +
+        '<text x="250" y="42" font-size="10" fill="#6f7d7b">连续谱</text>' +
+        '<path d="M40 158 H92 M104 158 H120 M132 158 H168 M180 158 H196 M208 158 H250" stroke="#ff9b71" stroke-width="5"/>' +
+        '<text x="256" y="162" font-size="10" fill="#b45f3a">线状谱</text>' +
+        '<text x="24" y="178" font-size="11" fill="#2a6d84">不同原子的特征谱线位置不同</text>' +
+        '</svg>';
+    },
+    "hydrogen-spectrum": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="氢原子可见光谱的四条谱线">' +
+        '<rect x="30" y="44" width="280" height="34" rx="8" fill="#1f2a2a"/>' +
+        '<path d="M96 44 V78" stroke="#ff6b6b" stroke-width="5"/>' +
+        '<path d="M154 44 V78" stroke="#8ed1e8" stroke-width="5"/>' +
+        '<path d="M212 44 V78" stroke="#c9b6e4" stroke-width="5"/>' +
+        '<path d="M270 44 V78" stroke="#b8e986" stroke-width="5"/>' +
+        '<text x="90" y="98" font-size="11" fill="#b45f3a">Hα</text>' +
+        '<text x="148" y="98" font-size="11" fill="#2a6d84">Hβ</text>' +
+        '<text x="206" y="98" font-size="11" fill="#7a5aa0">Hγ</text>' +
+        '<text x="264" y="98" font-size="11" fill="#5a8a00">Hδ</text>' +
+        '<text x="30" y="132" font-size="12" fill="#2a6d84">1/λ = R∞(1/2² − 1/n²)</text>' +
+        '<text x="30" y="152" font-size="11" fill="#6f7d7b">n = 3，4，5，…；R∞ ≈ 1.10×10⁷ m⁻¹</text>' +
+        '<text x="30" y="172" font-size="11" fill="#b45f3a">氢原子只能发出特定波长的光</text>' +
+        '</svg>';
+    },
+    "bohr-model": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="玻尔模型中电子在分立轨道上跃迁并发光">' +
+        '<circle cx="116" cy="90" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="116" cy="90" r="28" fill="none" stroke="#8ed1e8" stroke-width="2"/>' +
+        '<circle cx="116" cy="90" r="48" fill="none" stroke="#8ed1e8" stroke-width="2"/>' +
+        '<circle cx="116" cy="90" r="68" fill="none" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<circle cx="184" cy="90" r="5" fill="#2a6d84"/>' +
+        '<circle cx="138" cy="56" r="5" fill="#2a6d84"/>' +
+        '<circle cx="76" cy="50" r="5" fill="#2a6d84"/>' +
+        '<text x="190" y="94" font-size="10" fill="#2a6d84">n=3</text>' +
+        '<text x="144" y="50" font-size="10" fill="#2a6d84">n=2</text>' +
+        '<text x="62" y="42" font-size="10" fill="#2a6d84">n=1</text>' +
+        '<path d="M180 84 L146 64" stroke="#ff9b71" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<path d="M186 60 L226 44" stroke="#ffd166" stroke-width="3"/>' +
+        '<text x="226" y="40" font-size="11" fill="#b45f3a">hν = E3 − E2</text>' +
+        '<text x="24" y="170" font-size="12" fill="#2a6d84">轨道量子化、定态、跃迁发光</text>' +
+        '</svg>';
+    },
+    "hydrogen-levels": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="氢原子能级图，巴耳末系跃迁到n等于2">' +
+        '<path d="M50 20 V152 H316" fill="none" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M64 132 H262" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M64 96 H262" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M64 64 H262" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M64 34 H262" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="270" y="136" font-size="10" fill="#6f7d7b">n=1  −13.6 eV</text>' +
+        '<text x="270" y="100" font-size="10" fill="#6f7d7b">n=2  −3.4 eV</text>' +
+        '<text x="270" y="68" font-size="10" fill="#6f7d7b">n=3  −1.51 eV</text>' +
+        '<text x="270" y="38" font-size="10" fill="#6f7d7b">n=4  −0.85 eV</text>' +
+        '<path d="M150 64 L150 96" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M144 88 l6 10 l6 -10 z" fill="#ff9b71"/>' +
+        '<path d="M210 34 L210 96" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<path d="M204 88 l6 10 l6 -10 z" fill="#8ed1e8"/>' +
+        '<text x="96" y="44" font-size="11" fill="#b45f3a">巴耳末系 → n=2</text>' +
+        '<text x="50" y="172" font-size="11" fill="#2a6d84">能级差决定光子频率：hν = En − Em</text>' +
+        '</svg>';
+    },
+    "electron-cloud": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电子云用点的疏密表示电子出现的概率">' +
+        '<circle cx="130" cy="88" r="6" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="112" cy="72" r="3" fill="#2a6d84"/><circle cx="146" cy="70" r="3" fill="#2a6d84"/>' +
+        '<circle cx="100" cy="94" r="3" fill="#2a6d84"/><circle cx="160" cy="96" r="3" fill="#2a6d84"/>' +
+        '<circle cx="124" cy="108" r="3" fill="#2a6d84"/><circle cx="146" cy="112" r="3" fill="#2a6d84"/>' +
+        '<circle cx="94" cy="62" r="2" fill="#8ed1e8"/><circle cx="170" cy="66" r="2" fill="#8ed1e8"/>' +
+        '<circle cx="86" cy="112" r="2" fill="#8ed1e8"/><circle cx="176" cy="108" r="2" fill="#8ed1e8"/>' +
+        '<circle cx="108" cy="40" r="2" fill="#8ed1e8"/><circle cx="156" cy="38" r="2" fill="#8ed1e8"/>' +
+        '<circle cx="72" cy="84" r="2" fill="#8ed1e8"/><circle cx="190" cy="88" r="2" fill="#8ed1e8"/>' +
+        '<text x="208" y="76" font-size="12" fill="#2a6d84">点的疏密</text>' +
+        '<text x="208" y="98" font-size="12" fill="#2a6d84">表示电子出现的概率</text>' +
+        '<text x="208" y="120" font-size="12" fill="#b45f3a">不是确定轨道</text>' +
+        '<text x="24" y="172" font-size="12" fill="#2a6d84">量子力学用电子云描述核外电子</text>' +
+        '</svg>';
+    },
+    "de-broglie": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="电子束穿过晶体产生衍射，证明实物粒子具有波动性">' +
+        '<path d="M28 88 H120" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M112 82 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="32" y="76" font-size="11" fill="#b45f3a">电子束</text>' +
+        '<rect x="120" y="40" width="16" height="96" fill="#e8ddc9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="112" y="32" font-size="10" fill="#6f7d7b">晶体</text>' +
+        '<circle cx="232" cy="88" r="40" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<circle cx="232" cy="88" r="24" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<circle cx="232" cy="88" r="8" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="278" y="76" font-size="11" fill="#2a6d84">衍射环</text>' +
+        '<text x="278" y="98" font-size="11" fill="#2a6d84">→ 波动性</text>' +
+        '<text x="28" y="158" font-size="12" fill="#2a6d84">λ = h/p，ν = ε/h</text>' +
+        '<text x="28" y="176" font-size="11" fill="#6f7d7b">宏观物体波长太短，观察不到波动性</text>' +
+        '</svg>';
+    },
+    "three-rays": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="三种射线在磁场中分裂成三束">' +
+        '<rect x="24" y="58" width="70" height="64" rx="10" fill="#e8ddc9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M94 90 H132" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="34" y="146" font-size="11" fill="#6f7d7b">放射源</text>' +
+        '<path d="M132 90 Q190 50 268 34" fill="none" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M132 90 H292" stroke="#8fd3b0" stroke-width="3" stroke-dasharray="6 4"/>' +
+        '<path d="M132 90 Q190 130 268 146" fill="none" stroke="#8ed1e8" stroke-width="3"/>' +
+        '<text x="272" y="30" font-size="12" fill="#b45f3a">α</text>' +
+        '<text x="296" y="94" font-size="12" fill="#2a6d84">γ</text>' +
+        '<text x="272" y="156" font-size="12" fill="#2a6d84">β</text>' +
+        '<text x="168" y="78" font-size="11" fill="#6f7d7b">磁场 B</text>' +
+        '<text x="24" y="174" font-size="11" fill="#2a6d84">α 带正电、β 带负电、γ 不带电</text>' +
+        '</svg>';
+    },
+    "nucleus-composition": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="原子核由质子和中子组成">' +
+        '<circle cx="150" cy="88" r="58" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="128" cy="70" r="14" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="128" y="75" font-size="11" text-anchor="middle" fill="#2f3a3a">p</text>' +
+        '<circle cx="170" cy="70" r="14" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="75" font-size="11" text-anchor="middle" fill="#2f3a3a">n</text>' +
+        '<circle cx="128" cy="106" r="14" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="128" y="111" font-size="11" text-anchor="middle" fill="#2f3a3a">n</text>' +
+        '<circle cx="170" cy="106" r="14" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="170" y="111" font-size="11" text-anchor="middle" fill="#2f3a3a">p</text>' +
+        '<text x="224" y="66" font-size="12" fill="#b45f3a">质子 p：带正电</text>' +
+        '<text x="224" y="90" font-size="12" fill="#7a5aa0">中子 n：不带电</text>' +
+        '<text x="224" y="114" font-size="12" fill="#2a6d84">统称核子</text>' +
+        '<text x="24" y="172" font-size="12" fill="#2a6d84">电荷数 Z = 质子数，质量数 A = 质子数 + 中子数</text>' +
+        '</svg>';
+    },
+    isotopes: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="氢的三种同位素氕氘氚">' +
+        '<circle cx="66" cy="76" r="30" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="66" cy="76" r="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="66" y="80" font-size="9" text-anchor="middle" fill="#2f3a3a">p</text>' +
+        '<text x="48" y="124" font-size="11" fill="#2a6d84">氕 ¹₁H</text>' +
+        '<circle cx="166" cy="76" r="30" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="158" cy="70" r="9" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="176" cy="86" r="9" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="148" y="124" font-size="11" fill="#2a6d84">氘 ²₁H</text>' +
+        '<circle cx="266" cy="76" r="30" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<circle cx="256" cy="68" r="8" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="276" cy="70" r="8" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="266" cy="90" r="8" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="248" y="124" font-size="11" fill="#2a6d84">氚 ³₁H</text>' +
+        '<text x="24" y="160" font-size="12" fill="#2a6d84">质子数都是 1，中子数不同：0、1、2</text>' +
+        '<text x="24" y="176" font-size="11" fill="#6f7d7b">质子数相同、中子数不同的原子互称同位素</text>' +
+        '</svg>';
+    },
+    "alpha-decay": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="铀238发生α衰变生成钍234和氦核">' +
+        '<rect x="24" y="56" width="96" height="66" rx="14" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="72" y="84" font-size="12" text-anchor="middle" fill="#2f3a3a">²³⁸₉₂U</text>' +
+        '<text x="72" y="104" font-size="11" text-anchor="middle" fill="#6f7d7b">铀 238</text>' +
+        '<path d="M126 88 H176" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M168 82 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<text x="138" y="76" font-size="11" fill="#b45f3a">α 衰变</text>' +
+        '<rect x="184" y="56" width="86" height="66" rx="14" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="227" y="84" font-size="12" text-anchor="middle" fill="#2f3a3a">²³⁴₉₀Th</text>' +
+        '<text x="227" y="104" font-size="11" text-anchor="middle" fill="#6f7d7b">钍 234</text>' +
+        '<circle cx="300" cy="88" r="18" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="300" y="92" font-size="11" text-anchor="middle" fill="#2a6d84">⁴₂He</text>' +
+        '<text x="24" y="154" font-size="12" fill="#2a6d84">质量数减 4，电荷数减 2</text>' +
+        '<text x="24" y="174" font-size="11" fill="#6f7d7b">衰变方程两边质量数、电荷数都守恒</text>' +
+        '</svg>';
+    },
+    "beta-decay": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="β衰变实质是中子转化为质子和电子">' +
+        '<circle cx="70" cy="76" r="24" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="70" y="81" font-size="12" text-anchor="middle" fill="#2f3a3a">n</text>' +
+        '<path d="M100 76 H154" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M146 70 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="184" cy="56" r="22" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="184" y="61" font-size="12" text-anchor="middle" fill="#2f3a3a">p</text>' +
+        '<circle cx="184" cy="112" r="18" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="184" y="117" font-size="12" text-anchor="middle" fill="#2a6d84">e</text>' +
+        '<text x="220" y="60" font-size="11" fill="#b45f3a">质子留在核内</text>' +
+        '<text x="220" y="116" font-size="11" fill="#2a6d84">电子发射出去</text>' +
+        '<text x="24" y="154" font-size="12" fill="#2a6d84">β 衰变：质量数不变，电荷数加 1</text>' +
+        '<text x="24" y="174" font-size="11" fill="#6f7d7b">电子来自核内中子转变，不是核外电子</text>' +
+        '</svg>';
+    },
+    "half-life": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="半衰期曲线，每过一个半衰期剩一半">' +
+        '<path d="M50 20 V148 H312" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M56 30 C100 34, 126 74, 150 92 C176 112, 208 128, 240 134 C270 138, 292 140, 306 141" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M150 92 V148 M240 134 V148" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<path d="M50 92 H150 M50 134 H240" stroke="#e8ddc9" stroke-width="2" stroke-dasharray="4 4"/>' +
+        '<text x="38" y="36" font-size="10" fill="#6f7d7b">N0</text>' +
+        '<text x="30" y="96" font-size="10" fill="#6f7d7b">N0/2</text>' +
+        '<text x="24" y="138" font-size="10" fill="#6f7d7b">N0/4</text>' +
+        '<text x="144" y="166" font-size="10" fill="#2a6d84">T</text>' +
+        '<text x="234" y="166" font-size="10" fill="#2a6d84">2T</text>' +
+        '<text x="50" y="174" font-size="11" fill="#2a6d84">每过一个半衰期，剩余未衰变核数减半</text>' +
+        '</svg>';
+    },
+    "nuclear-reaction": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="α粒子轰击氮核产生氧和质子">' +
+        '<circle cx="60" cy="76" r="22" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="60" y="81" font-size="11" text-anchor="middle" fill="#2a6d84">¹⁴N</text>' +
+        '<text x="48" y="42" font-size="12" fill="#2f3a3a">+</text>' +
+        '<circle cx="108" cy="76" r="18" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="108" y="81" font-size="10" text-anchor="middle" fill="#2a6d84">⁴He</text>' +
+        '<path d="M132 76 H180" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M172 70 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="212" cy="56" r="22" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="212" y="61" font-size="11" text-anchor="middle" fill="#b45f3a">¹⁷O</text>' +
+        '<circle cx="212" cy="112" r="18" fill="#ff9b71" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="212" y="117" font-size="11" text-anchor="middle" fill="#2f3a3a">¹H</text>' +
+        '<text x="250" y="60" font-size="11" fill="#8a5a00">氧 17</text>' +
+        '<text x="250" y="116" font-size="11" fill="#b45f3a">质子</text>' +
+        '<text x="24" y="154" font-size="12" fill="#2a6d84">人类第一次人工核转变</text>' +
+        '<text x="24" y="174" font-size="11" fill="#6f7d7b">核反应中质量数、电荷数守恒</text>' +
+        '</svg>';
+    },
+    "four-forces": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="四种基本相互作用">' +
+        '<rect x="20" y="30" width="140" height="50" rx="10" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="90" y="50" font-size="12" text-anchor="middle" fill="#2a6d84">引力</text>' +
+        '<text x="90" y="68" font-size="10" text-anchor="middle" fill="#6f7d7b">长程</text>' +
+        '<rect x="180" y="30" width="140" height="50" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="250" y="50" font-size="12" text-anchor="middle" fill="#b45f3a">电磁相互作用</text>' +
+        '<text x="250" y="68" font-size="10" text-anchor="middle" fill="#6f7d7b">长程</text>' +
+        '<rect x="20" y="96" width="140" height="50" rx="10" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="90" y="116" font-size="12" text-anchor="middle" fill="#2a6d84">强相互作用</text>' +
+        '<text x="90" y="134" font-size="10" text-anchor="middle" fill="#6f7d7b">约 10⁻¹⁵ m</text>' +
+        '<rect x="180" y="96" width="140" height="50" rx="10" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="250" y="116" font-size="12" text-anchor="middle" fill="#7a5aa0">弱相互作用</text>' +
+        '<text x="250" y="134" font-size="10" text-anchor="middle" fill="#6f7d7b">约 10⁻¹⁸ m</text>' +
+        '<text x="20" y="172" font-size="11" fill="#2a6d84">核力属于强相互作用，是短程力</text>' +
+        '</svg>';
+    },
+    "binding-energy": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="比结合能曲线，中等质量核最稳定">' +
+        '<path d="M46 20 V148 H316" fill="none" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M58 138 C86 92, 110 48, 140 40 C174 32, 194 46, 220 54 C246 62, 270 82, 306 112" fill="none" stroke="#ff9b71" stroke-width="4"/>' +
+        '<path d="M140 40 V148" stroke="#8ed1e8" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<text x="130" y="164" font-size="10" fill="#2a6d84">中等质量</text>' +
+        '<text x="34" y="28" font-size="11" fill="#6f7d7b">比结合能</text>' +
+        '<text x="300" y="164" font-size="10" fill="#6f7d7b">A</text>' +
+        '<text x="150" y="34" font-size="10" fill="#b45f3a">最稳定</text>' +
+        '<text x="46" y="174" font-size="11" fill="#2a6d84">比结合能越大，原子核越稳定</text>' +
+        '</svg>';
+    },
+    "mass-defect": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="质量亏损对应结合能，E等于mc平方">' +
+        '<rect x="30" y="44" width="28" height="28" rx="5" fill="#ff9b71" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<rect x="66" y="44" width="28" height="28" rx="5" fill="#c9b6e4" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="46" y="64" font-size="10" text-anchor="middle" fill="#2f3a3a">p</text>' +
+        '<text x="80" y="64" font-size="10" text-anchor="middle" fill="#2f3a3a">n</text>' +
+        '<text x="30" y="92" font-size="11" fill="#6f7d7b">核子质量之和</text>' +
+        '<path d="M112 72 H158" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M150 66 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="198" cy="72" r="24" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="198" y="77" font-size="11" text-anchor="middle" fill="#2f3a3a">原子核</text>' +
+        '<text x="182" y="112" font-size="11" fill="#6f7d7b">质量小一点</text>' +
+        '<text x="236" y="58" font-size="12" fill="#b45f3a">质量亏损 Δm</text>' +
+        '<text x="236" y="82" font-size="12" fill="#2a6d84">ΔE = Δm c²</text>' +
+        '<text x="30" y="148" font-size="13" fill="#2a6d84">E = mc²</text>' +
+        '<text x="30" y="172" font-size="11" fill="#6f7d7b">1 u 对应 931.5 MeV</text>' +
+        '</svg>';
+    },
+    "fission-chain": function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="核裂变链式反应，一个中子引发多次裂变">' +
+        '<circle cx="60" cy="88" r="20" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="60" y="93" font-size="10" text-anchor="middle" fill="#2f3a3a">²³⁵U</text>' +
+        '<circle cx="26" cy="88" r="6" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M34 88 H40" stroke="#2a6d84" stroke-width="2"/>' +
+        '<path d="M80 88 Q120 60 150 48 M80 88 Q120 116 150 128" fill="none" stroke="#ff9b71" stroke-width="2"/>' +
+        '<circle cx="160" cy="46" r="12" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="160" cy="130" r="12" fill="#8fd3b0" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="196" cy="88" r="6" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<path d="M176 54 L214 80 M176 122 L214 96" stroke="#6f7d7b" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<circle cx="238" cy="66" r="16" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<circle cx="270" cy="110" r="16" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="232" y="40" font-size="10" fill="#2a6d84">新裂变</text>' +
+        '<text x="286" y="114" font-size="10" fill="#2a6d84">继续</text>' +
+        '<text x="24" y="168" font-size="11" fill="#2a6d84">裂变放出的中子继续引发裂变，就是链式反应</text>' +
+        '</svg>';
+    },
+    reactor: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="核反应堆用慢化剂减速、控制棒调节反应速度">' +
+        '<rect x="24" y="40" width="150" height="100" rx="12" fill="#eaf8fd" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<path d="M50 52 V128 M74 52 V128 M98 52 V128 M122 52 V128 M146 52 V128" stroke="#ff9b71" stroke-width="6"/>' +
+        '<path d="M62 44 V136 M86 44 V136 M110 44 V136" stroke="#2f3a3a" stroke-width="4"/>' +
+        '<text x="34" y="156" font-size="10" fill="#b45f3a">铀棒</text>' +
+        '<text x="84" y="156" font-size="10" fill="#2f3a3a">控制棒</text>' +
+        '<path d="M174 90 H220" stroke="#8ed1e8" stroke-width="4"/>' +
+        '<text x="178" y="80" font-size="10" fill="#2a6d84">热</text>' +
+        '<rect x="220" y="58" width="42" height="64" rx="8" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="241" y="94" font-size="10" text-anchor="middle" fill="#2f3a3a">热交换</text>' +
+        '<path d="M262 76 H300" stroke="#ff9b71" stroke-width="3"/>' +
+        '<circle cx="310" cy="76" r="12" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="292" y="58" font-size="10" fill="#6f7d7b">汽轮机</text>' +
+        '<text x="24" y="174" font-size="11" fill="#2a6d84">慢化剂减速，控制棒吸收中子，水泥层屏蔽射线</text>' +
+        '</svg>';
+    },
+    fusion: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="氘核与氚核聚变成氦核并放出中子">' +
+        '<circle cx="54" cy="78" r="20" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="54" y="83" font-size="10" text-anchor="middle" fill="#2a6d84">²H</text>' +
+        '<circle cx="106" cy="78" r="22" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="106" y="83" font-size="10" text-anchor="middle" fill="#7a5aa0">³H</text>' +
+        '<path d="M132 78 H176" stroke="#ff9b71" stroke-width="3"/>' +
+        '<path d="M168 72 l10 6 l-10 6 z" fill="#ff9b71"/>' +
+        '<circle cx="210" cy="66" r="22" fill="#fff1c9" stroke="#2f3a3a" stroke-width="3"/>' +
+        '<text x="210" y="71" font-size="10" text-anchor="middle" fill="#b45f3a">⁴He</text>' +
+        '<circle cx="210" cy="120" r="9" fill="#8ed1e8" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="210" y="142" font-size="10" text-anchor="middle" fill="#2a6d84">n</text>' +
+        '<text x="244" y="70" font-size="11" fill="#b45f3a">+ 17.6 MeV</text>' +
+        '<circle cx="298" cy="48" r="20" fill="#ffd166" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="298" y="52" font-size="11" text-anchor="middle" fill="#8a5a00">太阳</text>' +
+        '<text x="24" y="166" font-size="12" fill="#2a6d84">轻核聚变需要极高温度，又叫热核反应</text>' +
+        '</svg>';
+    },
+    particles: function () {
+      return '<svg viewBox="0 0 340 180" role="img" aria-label="粒子分类与夸克模型">' +
+        '<rect x="20" y="24" width="140" height="52" rx="10" fill="#fff1c9" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="90" y="44" font-size="12" text-anchor="middle" fill="#b45f3a">强子</text>' +
+        '<text x="90" y="62" font-size="10" text-anchor="middle" fill="#6f7d7b">质子、中子</text>' +
+        '<rect x="180" y="24" width="140" height="52" rx="10" fill="#e3f5fb" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="250" y="44" font-size="12" text-anchor="middle" fill="#2a6d84">轻子</text>' +
+        '<text x="250" y="62" font-size="10" text-anchor="middle" fill="#6f7d7b">电子、中微子</text>' +
+        '<rect x="20" y="88" width="140" height="52" rx="10" fill="#e2f6ea" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="90" y="108" font-size="12" text-anchor="middle" fill="#2a6d84">规范玻色子</text>' +
+        '<text x="90" y="126" font-size="10" text-anchor="middle" fill="#6f7d7b">光子、W/Z、胶子</text>' +
+        '<rect x="180" y="88" width="140" height="52" rx="10" fill="#f3e8ff" stroke="#2f3a3a" stroke-width="2"/>' +
+        '<text x="250" y="108" font-size="12" text-anchor="middle" fill="#7a5aa0">希格斯玻色子</text>' +
+        '<text x="250" y="126" font-size="10" text-anchor="middle" fill="#6f7d7b">赋予质量</text>' +
+        '<text x="20" y="164" font-size="11" fill="#2a6d84">强子由夸克组成：质子 = uud，中子 = udd</text>' +
+        '<text x="20" y="176" font-size="10" fill="#6f7d7b">夸克带分数电荷，且不能单独自由存在</text>' +
+        '</svg>';
+    },
     apple: function () {
       return '<svg viewBox="0 0 340 180" role="img" aria-label="苹果只受重力下落，羽毛受空气阻力下落慢">' +
         '<path d="M30 24 V150" stroke="#2f3a3a" stroke-width="3"/>' +
@@ -2263,6 +3430,30 @@
     renderHome();
   }
 
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        var ok = document.execCommand("copy");
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error("copy failed"));
+      } catch (e) {
+        document.body.removeChild(area);
+        reject(e);
+      }
+    });
+  }
+
   function renderCard(id) {
     var card = findCard(id);
     if (!card) {
@@ -2361,7 +3552,20 @@
       '<h2><span class="icon">✏️</span>10 秒自测</h2>' +
       quizHtml +
       '</section>' +
+      '<div class="source-row">' +
       '<p class="source">' + esc(card.source) + '</p>' +
+      '<button class="report-link" id="report-btn" type="button">内容报错</button>' +
+      '</div>' +
+      '<div class="report-panel" id="report-panel" hidden>' +
+      '<p class="report-title">这张卡哪里不对？</p>' +
+      '<textarea class="report-text" id="report-text" rows="3" placeholder="比如公式写错了、适用条件不对、图看不懂……"></textarea>' +
+      '<div class="report-actions">' +
+      '<button class="btn btn-ghost" id="report-cancel" type="button">取消</button>' +
+      '<button class="btn btn-primary" id="report-copy" type="button">复制报错信息</button>' +
+      '</div>' +
+      '<textarea class="report-text report-fallback" id="report-fallback" rows="5" readonly hidden></textarea>' +
+      '<p class="report-status" id="report-status" aria-live="polite"></p>' +
+      '</div>' +
       '<div class="card-actions">' +
       '<button class="btn btn-ghost confused-btn' + (confusedOn ? ' is-on' : '') + '" id="confused-btn" type="button">' + (confusedOn ? "已标记：待再看" : "我还没懂") + '</button>' +
       '<button class="btn btn-primary" id="next-btn" type="button">' + (next ? "看完了，下一张 →" : "这一批看完啦，回目录") + '</button>' +
@@ -2389,6 +3593,50 @@
       saveState();
       confusedBtn.classList.toggle("is-on", !!state.confused[card.id]);
       confusedBtn.textContent = state.confused[card.id] ? "已标记：待再看" : "我还没懂";
+    });
+
+    var reportBtn = document.getElementById("report-btn");
+    var reportPanel = document.getElementById("report-panel");
+    var reportText = document.getElementById("report-text");
+    var reportStatus = document.getElementById("report-status");
+    var reportFallback = document.getElementById("report-fallback");
+
+    reportBtn.addEventListener("click", function () {
+      reportPanel.hidden = false;
+      reportBtn.hidden = true;
+      reportText.focus();
+    });
+
+    document.getElementById("report-cancel").addEventListener("click", function () {
+      reportPanel.hidden = true;
+      reportBtn.hidden = false;
+      reportStatus.textContent = "";
+      reportStatus.className = "report-status";
+      reportFallback.hidden = true;
+    });
+
+    document.getElementById("report-copy").addEventListener("click", function () {
+      var issue = reportText.value.trim();
+      var report = [
+        "物理小岛 · 内容报错",
+        "卡片：" + card.title + "（" + card.id + "）",
+        "位置：" + card.book.title + " · " + card.chapter.number + " " + card.chapter.title,
+        "链接：" + location.href,
+        "问题：" + (issue || "（还没写具体问题）")
+      ].join("\n");
+
+      copyText(report).then(function () {
+        reportStatus.className = "report-status";
+        reportStatus.textContent = "已复制，去微信发给哥哥就行。";
+        reportFallback.hidden = true;
+      }).catch(function () {
+        reportStatus.className = "report-status error";
+        reportStatus.textContent = "自动复制没成功，请长按下面的文字手动复制：";
+        reportFallback.value = report;
+        reportFallback.hidden = false;
+        reportFallback.focus();
+        reportFallback.select();
+      });
     });
 
     bindQuiz(card);

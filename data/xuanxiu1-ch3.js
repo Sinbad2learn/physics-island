@@ -336,7 +336,7 @@ window.PHYSICS_BOOK4_CH3 = {
       source: "人教版选择性必修第一册 P66-68"
     },
     {
-      id: "xx1-refraction",
+      id: "xx1-wave-refraction",
       title: "波的折射",
       subtitle: "进入不同介质，方向改变",
       badge: "概念",
@@ -390,7 +390,7 @@ window.PHYSICS_BOOK4_CH3 = {
       source: "人教版选择性必修第一册 P66-68"
     },
     {
-      id: "xx1-diffraction",
+      id: "xx1-wave-diffraction",
       title: "波的衍射",
       subtitle: "绕过障碍物继续传播",
       badge: "概念",
@@ -436,7 +436,7 @@ window.PHYSICS_BOOK4_CH3 = {
       source: "人教版选择性必修第一册 P66-68"
     },
     {
-      id: "xx1-interference",
+      id: "xx1-wave-interference",
       title: "波的干涉",
       subtitle: "两列波叠加出稳定图样",
       badge: "概念",
