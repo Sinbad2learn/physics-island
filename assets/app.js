@@ -158,6 +158,33 @@
     return s;
   }
 
+  function symbolHtml(value) {
+    var s = esc(String(value));
+    s = s.replace(/T_?1\/2/g, "T<sub>1/2</sub>");
+    s = s.replace(/([A-Za-zα-ωΑ-Ω])_\{([^}]*)\}/g, "$1<sub>$2</sub>");
+    s = s.replace(/_max/g, "<sub>max</sub>");
+    s = s.replace(/_min/g, "<sub>min</sub>");
+    s = s.replace(/_合/g, "<sub>合</sub>");
+    s = s.replace(/([A-Za-zα-ωΑ-Ω])_([A-Za-z0-9]+)/g, "$1<sub>$2</sub>");
+    s = s.replace(/([A-Za-zα-ωΑ-Ω])∞/g, "$1<sub>∞</sub>");
+    s = s.replace(/([A-Za-zα-ωΑ-Ω])([0-9]+)/g, "$1<sub>$2</sub>");
+    s = s.replace(/([A-Za-zα-ωΑ-Ω])([\u4e00-\u9fa5]+)/g, "$1<sub>$2</sub>");
+    var subMap = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+    s = s.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, function (ch) { return "<sub>" + subMap[ch] + "</sub>"; });
+    return s;
+  }
+
+  function unitHtml(value) {
+    var s = esc(String(value));
+    var supMap = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
+    s = s.replace(/[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) {
+      var sign = m.charAt(0) === "⁻" ? "−" : (m.charAt(0) === "⁺" ? "+" : "");
+      var digits = m.replace(/[⁻⁺]/g, "").split("").map(function (ch) { return supMap[ch]; }).join("");
+      return "<sup>" + sign + digits + "</sup>";
+    });
+    return s;
+  }
+
   function renderInlineMath(value) {
     var raw = String(value);
     if (!raw.trim()) return "";
@@ -3604,7 +3631,7 @@
         '<h2><span class="icon">🔤</span>符号和单位</h2>' +
         '<div class="symbol-grid">' +
         card.symbols.map(function (row) {
-          return '<div class="symbol"><b>' + renderInlineMath(row[0]) + '</b><span>' + fmt(row[1]) + '</span><em>' + renderInlineMath(row[2]) + '</em></div>';
+          return '<div class="symbol"><b>' + symbolHtml(row[0]) + '</b><span>' + esc(row[1]) + '</span><em>' + unitHtml(row[2]) + '</em></div>';
         }).join("") +
         '</div></section>';
     }
